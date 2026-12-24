@@ -1,0 +1,1098 @@
+/* ==========================================================================
+   Editorial Sections
+   Hero, About Essay, Selected Work Plates, Practice Ledger, CV, Contact
+   ========================================================================== */
+
+/* ==========================================================================
+   00 / Hero — Asymmetric Opening Monograph Spread
+   ========================================================================== */
+
+.hero {
+  padding-block: clamp(2.5rem, 5.2vw, 4.75rem) clamp(3rem, 6vw, 5.25rem);
+  background-color: var(--bg);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1.75rem, 3.5vw, 3.5rem);
+  row-gap: var(--space-10);
+  align-items: center;
+}
+
+.hero-copy {
+  grid-column: 1 / span 7;
+  min-width: 0;
+}
+
+.hero-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.3rem;
+  column-gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--space-5);
+  line-height: 1.45;
+}
+
+.hero-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--ink);
+  margin-bottom: var(--space-5);
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.hero-role {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+}
+
+.hero-lead {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  line-height: var(--leading-prose);
+  color: var(--ink-2);
+  max-width: 56ch;
+  margin-bottom: var(--space-6);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.hero-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-2);
+  transition: color var(--t-fast) ease;
+}
+
+.hero-social a:hover,
+.hero-social a:focus-visible {
+  color: var(--accent);
+}
+
+.eyebrow-sep,
+.hero-social-sep {
+  color: var(--rule-strong);
+  opacity: 0.45;
+}
+
+/* Portrait Plate (Matted Archival Print) */
+.hero-figure {
+  grid-column: 8 / -1;
+  max-width: 440px;
+  justify-self: end;
+  width: 100%;
+}
+
+.hero-frame {
+  background-color: var(--surface);
+  border: 1px solid var(--rule);
+  padding: clamp(0.75rem, 1.5vw, 1.1rem);
+  overflow: hidden;
+}
+
+.hero-portrait {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 18%;
+  filter: contrast(1.02) saturate(0.92);
+  transition: transform 700ms var(--ease-editorial), filter 400ms ease;
+}
+
+.hero-figure:hover .hero-portrait {
+  transform: scale(1.02);
+  filter: contrast(1.03) saturate(1);
+}
+
+.hero-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   01 / About — Essay Spread, Roman Numeral Principles & Ruled Metrics Strip
+   ========================================================================== */
+
+.about-essay {
+  min-width: 0;
+}
+
+.about-lead {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  margin-bottom: var(--space-10);
+  max-width: 44ch;
+}
+
+.principles-list {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.principle-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  column-gap: var(--space-6);
+  row-gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.principle-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.principle-content {
+  min-width: 0;
+}
+
+.principle-kicker {
+  margin-bottom: 0.35rem;
+}
+
+.principle-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: var(--space-2);
+}
+
+.principle-body {
+  font-size: var(--text-base);
+  line-height: var(--leading-prose);
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+/* Inline Ruled Metrics Strip (Zero Boxed Cards) */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-10);
+}
+
+.metric-item {
+  padding: var(--space-6) var(--space-5) var(--space-6) 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.metric-item + .metric-item {
+  border-left: 1px solid var(--rule);
+  padding-left: var(--space-5);
+}
+
+.metric-value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.metric-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   02 / Selected Work — Filters & Alternating Asymmetric Editorial Plates
+   ========================================================================== */
+
+.work-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-10);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--rule-strong);
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.work-header-left {
+  max-width: 56ch;
+}
+
+.work-header-left .section-heading {
+  max-width: none;
+}
+
+.work-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background-color: transparent;
+  transition:
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+}
+
+.filter-btn:hover,
+.filter-btn:focus-visible {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.filter-btn[aria-pressed="true"],
+.filter-btn.is-active {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.work-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Alternating Plates List */
+.work-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-plate {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1.75rem, 3.8vw, 3.75rem);
+  row-gap: var(--space-8);
+  align-items: center;
+  padding-block: clamp(2.75rem, 5.5vw, 4.75rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.project-plate:first-child {
+  padding-top: 0;
+}
+
+.project-plate:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.project-plate[hidden] {
+  display: none;
+}
+
+/* Default orientation: Media Left (7 cols) / Info Right (5 cols) */
+.project-media {
+  grid-column: 1 / span 7;
+  min-width: 0;
+}
+
+.project-info {
+  grid-column: 8 / -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reverse orientation: Info Left (5 cols) / Media Right (7 cols) */
+.project-plate--reverse .project-info {
+  grid-column: 1 / span 5;
+  grid-row: 1;
+}
+
+.project-plate--reverse .project-media {
+  grid-column: 6 / -1;
+  grid-row: 1;
+}
+
+/* Screenshot Editorial Frame (zero fake laptop chrome) */
+.project-frame {
+  position: relative;
+  border: 1px solid var(--rule);
+  background-color: var(--surface);
+  padding: clamp(0.6rem, 1.2vw, 0.9rem);
+  overflow: hidden;
+  transition: border-color var(--t-base) ease;
+}
+
+.project-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--rule-subtle);
+  transition: transform 650ms var(--ease-editorial);
+}
+
+.project-plate:hover .project-frame {
+  border-color: var(--rule-strong);
+}
+
+.project-plate:hover .project-img {
+  transform: scale(1.02);
+}
+
+.project-caption {
+  margin-top: var(--space-3);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: var(--leading-normal);
+}
+
+/* Tasteful Typographic Plate (HeatSafe AI — no screenshot) */
+.project-typo-plate {
+  border: 1px solid var(--rule);
+  background-color: var(--bg-alt);
+  padding: clamp(1.75rem, 3.2vw, 2.75rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(320px, 30vw, 430px);
+  gap: var(--space-8);
+  outline: 1px solid var(--rule-subtle);
+  outline-offset: -10px;
+  transition: border-color var(--t-base) ease;
+}
+
+.project-plate:hover .project-typo-plate {
+  border-color: var(--rule-strong);
+}
+
+.typo-plate-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: var(--space-4);
+}
+
+.typo-plate-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.typo-monogram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.typo-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+
+.typo-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.typo-subtitle {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  margin-top: var(--space-1);
+}
+
+.typo-specs {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.typo-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.typo-spec-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.typo-spec-val {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* Plate Caption / Info Typography */
+.project-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.project-meta-sep {
+  opacity: 0.45;
+}
+
+.project-num {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.project-context {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--space-4);
+}
+
+.project-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 1.45rem + 1.3vw, 2.55rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+  margin-bottom: var(--space-2);
+}
+
+.project-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--ink-2);
+  margin-bottom: var(--space-2);
+}
+
+.project-summary {
+  font-size: var(--text-base);
+  line-height: var(--leading-prose);
+  color: var(--ink-2);
+  margin-bottom: var(--space-6);
+  max-width: var(--measure-narrow);
+}
+
+.project-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-7);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-5);
+}
+
+.project-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.project-metric strong,
+.project-metric-value {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.project-metric span,
+.project-metric-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.project-stack {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: var(--space-6);
+}
+
+.stack-sep {
+  opacity: 0.55;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.project-link {
+  font-size: var(--text-sm);
+}
+
+.project-link.is-primary {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.work-empty {
+  padding-block: var(--space-12);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-lg);
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.work-empty[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   03 / Practice & Stack — Ruled Editorial Specification Ledger
+   ========================================================================== */
+
+.ledger {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3.5vw, 3rem);
+  row-gap: var(--space-2);
+  padding-block: clamp(1.25rem, 2.2vw, 1.65rem);
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+  transition: background-color var(--t-fast) ease;
+}
+
+.ledger-row:hover {
+  background-color: var(--bg-alt);
+}
+
+.ledger-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.ledger-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.ledger-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.ledger-items {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.ledger-sep {
+  color: var(--muted);
+  padding-inline: 0.45em;
+}
+
+/* ==========================================================================
+   04 / Education & Training — Chronological Curriculum Vitae Ledger
+   ========================================================================== */
+
+.cv-list {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.cv-entry {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3.5vw, 3rem);
+  row-gap: var(--space-3);
+  padding-block: clamp(2rem, 3.5vw, 2.75rem);
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+
+.cv-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  line-height: 1.45;
+  padding-top: 0.2rem;
+}
+
+.cv-period {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cv-subdate {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.cv-content {
+  min-width: 0;
+}
+
+.cv-kicker {
+  color: var(--accent);
+  margin-bottom: var(--space-2);
+}
+
+.cv-org {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink-2);
+  margin-bottom: var(--space-4);
+}
+
+.cv-role {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: var(--space-3);
+}
+
+.cv-summary {
+  font-size: var(--text-base);
+  line-height: var(--leading-prose);
+  color: var(--ink-2);
+  max-width: var(--measure);
+  margin-bottom: var(--space-5);
+}
+
+.cv-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-4);
+}
+
+.cv-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cv-stat strong,
+.cv-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.cv-stat span,
+.cv-stat-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cv-languages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.cv-languages-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cv-languages-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+}
+
+.cv-lang em {
+  color: var(--muted);
+  margin-left: 0.15rem;
+}
+
+.cv-lang-sep,
+.cv-cert-sep {
+  color: var(--muted);
+  padding-inline: 0.25em;
+}
+
+.cv-cert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.cv-cert-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.cv-cert-id strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+/* ==========================================================================
+   05 / Correspondence — Monumental Colophon & Ruled Direct Directory
+   ========================================================================== */
+
+.contact {
+  background-color: var(--bg-alt);
+}
+
+.contact-header {
+  max-width: 68ch;
+  margin-bottom: var(--space-10);
+}
+
+.contact-headline {
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+  max-width: 19ch;
+  margin-bottom: var(--space-5);
+}
+
+.contact-headline em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.contact-lead {
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: var(--leading-prose);
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+.directory {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.directory-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 190px) minmax(0, 1fr) auto;
+  column-gap: var(--space-6);
+  row-gap: var(--space-3);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--rule);
+  align-items: center;
+}
+
+.directory-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.directory-value {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.directory-primary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.02rem + 0.45vw, 1.45rem);
+  color: var(--ink);
+  line-height: 1.3;
+  word-break: break-word;
+  transition: color var(--t-fast) ease;
+}
+
+.directory-primary svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: color var(--t-fast) ease;
+}
+
+a.directory-primary:hover,
+a.directory-primary:focus-visible {
+  color: var(--accent);
+}
+
+a.directory-primary:hover svg,
+a.directory-primary:focus-visible svg {
+  color: var(--accent);
+}
+
+.directory-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+}
+
+.directory-sep {
+  color: var(--muted);
+  font-family: var(--font-serif);
+}
+
+.directory-note {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.directory-handle {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3) var(--space-5);
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-subtle);
+  background-color: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition:
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+}
+
+.copy-btn .icon-check {
+  display: none;
+}
+
+.copy-btn.is-copied .icon-copy {
+  display: none;
+}
+
+.copy-btn.is-copied .icon-check {
+  display: block;
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+  background-color: var(--surface);
+}
+
+.copy-btn.is-copied {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.copy-btn svg {
+  width: 13px;
+  height: 13px;
+}
