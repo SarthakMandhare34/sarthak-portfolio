@@ -32,7 +32,7 @@
 }
 
 .hero__word {
-  margin: 0 0 clamp(0.35rem, 0.9vh, 0.75rem);
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(3.6rem, 14.2vw, 14.5rem);
   font-weight: 400;
@@ -45,7 +45,7 @@
   white-space: nowrap;
 }
 
-/* Three-column poster composition below giant word */
+/* Three-column poster composition with clear breathing space below PORTFOLIO */
 .hero__inner {
   position: relative;
   z-index: var(--z-hero-print);
@@ -53,7 +53,7 @@
   max-width: var(--container-max);
   margin-inline: auto;
   padding-inline: var(--gutter);
-  padding-top: clamp(0.65rem, 1.5vh, 1.2rem);
+  padding-top: clamp(2.25rem, 5.2vh, 4rem);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(240px, 316px) minmax(0, 0.9fr);
   align-items: start;
@@ -103,12 +103,12 @@
   display: inline-block;
 }
 
-/* Center column: tilted taped white polaroid/photo print overlapping bottom of PORTFOLIO */
+/* Center column: tilted taped white polaroid/photo print with clear space below PORTFOLIO */
 .hero__center {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  margin-top: clamp(-2.5rem, -3.2vw, -1.25rem);
+  margin-top: 0;
 }
 
 .portrait-print {
