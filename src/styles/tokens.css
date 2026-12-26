@@ -1,146 +1,138 @@
 /* ==========================================================================
-   Design Tokens — Archival Editorial System
-   Default: Warm archival cotton paper (light).
-   Toggle:  Refined obsidian ink (dark).
-   Zero gradients, zero glassmorphism, sharp architectural geometry.
+   Design Tokens — Editorial Poster & Tactile Paint-Brush System
+   Ground: Warm cream paper (#FFF0DC) with faint burgundy dot grid.
+   Single accent: Deep burgundy (#790B13).
+   Ink: Deep burgundy-espresso (#2B1416), muted (#6E4B4E, >= 6.8:1 on #FFF0DC).
    ========================================================================== */
 
-:root,
-html[data-theme="light"] {
+:root {
   color-scheme: light;
 
-  /* Surface & Paper Palette */
-  --bg: #F6F2EA;
-  --bg-alt: #EFE9DD;
-  --surface: #FAF7F1;
-  --surface-hover: #F1ECE1;
-  --header-bg: #F6F2EA;
+  /* ── Surface & Paper Palette ────────────────────────────────────────── */
+  --paper: #FFF0DC;
+  --paper-dot: rgba(121, 11, 19, 0.14);
+  --paper-dot-size: 22px;
+  --paper-card: #FFF0DC;
+  --paper-card-hover: #FFF6E8;
+  --paper-mat: #F7E5CA;
+  --paper-notebook: #FFF9EE;
+  --paper-notebook-edge: #F4E6CE;
+  --paper-print: #FFFFFF;
 
-  /* Ink Palette (WCAG AA >= 4.5:1 across all paper grounds) */
-  --ink: #171614;
-  --ink-2: #47433D;
-  --muted: #645F57;
+  /* ── Single Primary Accent & Brush Palette ──────────────────────────── */
+  --accent: #790B13;
+  --accent-deep: #5A080E;
+  --accent-hover: #5E080F;
+  --accent-tint: rgba(121, 11, 19, 0.08);
+  --accent-tint-strong: rgba(121, 11, 19, 0.14);
 
-  /* Editorial Accent — Restrained Oxblood / Terracotta */
-  --accent: #8C2F1C;
-  --accent-hover: #6E2314;
-  --accent-ink: #FAF7F1;
-  --accent-tint: rgba(140, 47, 28, 0.07);
+  /* Paint-brush SVG palette tokens */
+  --brush-burgundy: #790B13;
+  --brush-rose: #C47A80;
+  --brush-tan: #C89F74;
+  --brush-ink: #2B1416;
+  --brush-deep: #5A080E;
 
-  /* Architectural Hairline Rules */
-  --rule: #D6CEC0;
-  --rule-strong: #171614;
-  --rule-subtle: rgba(23, 22, 20, 0.14);
+  /* ── Ink Palette (WCAG AA/AAA verified on #FFF0DC and #790B13) ──────── */
+  --ink: #2B1416;
+  --ink-soft: #4A2B2E;
+  --ink-muted: #6E4B4E;          /* ~6.8:1 on #FFF0DC */
+  --ink-on-accent: #FFF0DC;      /* ~10.1:1 on #790B13 */
+  --ink-on-accent-muted: #F3D9BD;/* ~7.8:1 on #790B13 */
 
-  /* Overlay & Elevation (minimal, archival paper depth only) */
-  --scrim: rgba(23, 22, 20, 0.5);
-  --shadow-drawer: -12px 0 36px rgba(23, 22, 20, 0.14);
-  --shadow-modal: 0 24px 64px rgba(23, 22, 20, 0.18);
-  --shadow-toast: 0 8px 24px rgba(23, 22, 20, 0.16);
-}
+  /* ── Hairlines & Notebook Rules ─────────────────────────────────────── */
+  --rule: rgba(43, 20, 22, 0.18);
+  --rule-strong: rgba(43, 20, 22, 0.42);
+  --rule-accent: rgba(121, 11, 19, 0.24);
+  --rule-on-accent: rgba(255, 240, 220, 0.26);
+  --notebook-line: rgba(121, 11, 19, 0.14);
+  --notebook-margin: rgba(121, 11, 19, 0.34);
+  --notebook-row-h: 52px;
 
-html[data-theme="dark"] {
-  color-scheme: dark;
+  /* ── Masking Tape ───────────────────────────────────────────────────── */
+  --tape-bg: rgba(235, 214, 178, 0.72);
+  --tape-edge: rgba(188, 158, 114, 0.38);
 
-  /* Surface & Obsidian Ink Palette */
-  --bg: #141311;
-  --bg-alt: #1B1A17;
-  --surface: #1D1B18;
-  --surface-hover: #25221E;
-  --header-bg: #141311;
+  /* ── Elevation (tactile paper shadows — zero glow, zero glass) ──────── */
+  --shadow-print:
+    0 2px 5px rgba(43, 20, 22, 0.08),
+    0 18px 40px -10px rgba(43, 20, 22, 0.22),
+    0 34px 68px -26px rgba(121, 11, 19, 0.20);
+  --shadow-card:
+    0 2px 4px rgba(43, 20, 22, 0.10),
+    0 14px 30px -12px rgba(43, 20, 22, 0.26);
+  --shadow-card-hover:
+    0 6px 12px rgba(43, 20, 22, 0.14),
+    0 24px 44px -16px rgba(43, 20, 22, 0.34);
+  --shadow-notebook:
+    0 2px 6px rgba(43, 20, 22, 0.07),
+    0 20px 44px -16px rgba(43, 20, 22, 0.20),
+    4px 6px 0 -1px rgba(244, 230, 206, 0.92),
+    5px 7px 0 0 rgba(121, 11, 19, 0.12);
+  --shadow-status:
+    0 10px 30px -6px rgba(43, 20, 22, 0.36),
+    0 2px 6px rgba(43, 20, 22, 0.18);
+  --shadow-modal:
+    0 28px 72px -12px rgba(43, 20, 22, 0.34),
+    0 4px 14px rgba(43, 20, 22, 0.16);
+  --shadow-toast:
+    0 10px 28px -4px rgba(43, 20, 22, 0.34);
+  --scrim: rgba(43, 20, 22, 0.56);
 
-  /* Warm Bone Ink Palette (WCAG AA >= 4.5:1 across all dark grounds) */
-  --ink: #EFEAE0;
-  --ink-2: #BDB5A6;
-  --muted: #9E9586;
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Editorial Accent — Warm Ochre-Rust */
-  --accent: #D97757;
-  --accent-hover: #E58F73;
-  --accent-ink: #141311;
-  --accent-tint: rgba(217, 119, 87, 0.11);
-
-  /* Architectural Hairline Rules */
-  --rule: #2E2B26;
-  --rule-strong: #EFEAE0;
-  --rule-subtle: rgba(239, 234, 224, 0.15);
-
-  /* Overlay & Elevation */
-  --scrim: rgba(6, 5, 4, 0.72);
-  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.48);
-  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.56);
-  --shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.5);
-}
-
-:root {
-  /* Typography Families */
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* Fluid Editorial Type Scale */
+  /* Type Scale */
   --text-2xs: 0.6875rem;   /* 11px */
   --text-xs: 0.75rem;      /* 12px */
   --text-sm: 0.875rem;     /* 14px */
   --text-base: 1rem;       /* 16px */
   --text-md: 1.125rem;     /* 18px */
-  --text-lg: clamp(1.2rem, 1.08rem + 0.45vw, 1.5rem);
-  --text-xl: clamp(1.5rem, 1.25rem + 0.9vw, 2.05rem);
-  --text-2xl: clamp(1.95rem, 1.45rem + 1.8vw, 3rem);
-  --text-3xl: clamp(2.35rem, 1.65rem + 2.6vw, 3.85rem);
-  --text-display: clamp(2.45rem, 1.5rem + 3.45vw, 4.4rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.35rem);
+  --text-display-sm: clamp(2.4rem, 1.8rem + 2.2vw, 3.6rem);
+  --text-display-md: clamp(3rem, 2rem + 3.6vw, 5.25rem);
+  --text-display-lg: clamp(3.8rem, 2.2rem + 5.2vw, 6.75rem);
+  --text-hero-name: clamp(3.35rem, 1.8rem + 4.8vw, 6.15rem);
+  --text-hero-bg: clamp(7.2rem, 16vw + 1rem, 18.5rem);
+  --text-stat: clamp(2.6rem, 1.9rem + 2vw, 4.1rem);
 
-  /* Tracking & Leading */
-  --leading-tight: 1.05;
-  --leading-snug: 1.18;
-  --leading-normal: 1.5;
-  --leading-prose: 1.68;
+  /* Leading & Tracking */
+  --leading-display: 0.88;
+  --leading-tight: 0.94;
+  --leading-snug: 1.25;
+  --leading-body: 1.55;
+  --tracking-display: 0.015em;
+  --tracking-hero-bg: 0.02em;
+  --tracking-caps: 0.18em;
+  --tracking-caps-tight: 0.14em;
 
-  --tracking-tight: -0.025em;
-  --tracking-display: -0.032em;
-  --tracking-label: 0.1em;
-  --tracking-wide: 0.14em;
-
-  /* Layout Rhythm */
+  /* ── Layout & Rhythm ────────────────────────────────────────────────── */
   --container-max: 1320px;
-  --container-wide: 1440px;
-  --gutter: clamp(1.25rem, 3.4vw, 3rem);
-  --header-height: 68px;
-  --section-space: clamp(4.25rem, 8.5vw, 8.25rem);
-  --measure: 62ch;
-  --measure-narrow: 48ch;
+  --container-narrow: 1080px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-pad-y: clamp(4.5rem, 7.5vw, 7rem);
 
-  /* Spacing Steps */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-7: 1.75rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
+  /* ── Radii ──────────────────────────────────────────────────────────── */
+  --radius-pill: 999px;
+  --radius-card: 6px;
+  --radius-frame: 8px;
+  --radius-print: 2px;
+  --radius-sm: 4px;
 
-  /* Geometry — Sharp Architectural Corners Only */
-  --radius: 0px;
-  --radius-subtle: 2px;
-
-  /* Restrained Motion */
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 180ms;
+  /* ── Motion ─────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-fast: 160ms;
   --t-base: 260ms;
-  --t-reveal-opacity: 550ms;
-  --t-reveal-transform: 600ms;
 
-  /* Stacking Layers */
-  --z-base: 1;
-  --z-header: 40;
-  --z-progress: 50;
-  --z-drawer: 80;
+  /* ── Stacking Context ───────────────────────────────────────────────── */
+  --z-bg: 0;
+  --z-hero-word: 1;
+  --z-hero-print: 2;
+  --z-content: 3;
+  --z-brush: 60;
+  --z-status: 70;
   --z-modal: 100;
   --z-toast: 120;
 }

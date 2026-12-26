@@ -1,70 +1,42 @@
 /**
- * Editorial Portfolio — Application Entry Point
- * Imports stylesheets in exact cascade order, mounts semantic layout,
- * and initializes zero-dependency vanilla JS feature modules.
+ * Application entry point.
+ * Loads self-hosted fonts, imports stylesheets in exact cascade order,
+ * renders the portfolio markup, and initializes interactive features
+ * and the 5-brush self-painting director.
  */
+
+import '@fontsource/bebas-neue/400.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/instrument-sans/700.css';
 
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/sections.css';
+import './styles/paint.css';
 import './styles/overlays.css';
 import './styles/responsive.css';
 
-import { renderHeader, renderMobileNav } from './components/header.js';
-import { renderHero } from './components/hero.js';
-import { renderAbout } from './components/about.js';
-import { renderWork, renderCaseModal } from './components/work.js';
-import { renderStack } from './components/stack.js';
-import { renderCredentials } from './components/credentials.js';
-import { renderContact } from './components/contact.js';
-import { renderFooter, renderPdfModal, renderToast } from './components/footer.js';
-
-import { initTheme } from './features/theme.js';
-import { initNavigation } from './features/navigation.js';
-import { initWorkFilter } from './features/workFilter.js';
-import { initModals } from './features/modals.js';
+import { renderApp } from './components/app.js';
+import { initResumeModal } from './features/resumeModal.js';
 import { initClipboard } from './features/clipboard.js';
-import { initToast } from './features/toast.js';
-import { initMotion } from './features/motion.js';
+import { initPaintDirector } from './paint/director.js';
 
-function mountApp() {
+function boot() {
   const root = document.getElementById('app');
   if (!root) return;
 
-  root.innerHTML = `
-    <div class="page-shell" data-page-shell>
-      ${renderHeader()}
-      <main id="main-content" tabindex="-1">
-        ${renderHero()}
-        ${renderAbout()}
-        ${renderWork()}
-        ${renderStack()}
-        ${renderCredentials()}
-        ${renderContact()}
-      </main>
-      ${renderFooter()}
-    </div>
-    ${renderMobileNav()}
-    ${renderCaseModal()}
-    ${renderPdfModal()}
-    ${renderToast()}
-  `;
-}
+  root.innerHTML = renderApp();
 
-function initApp() {
-  mountApp();
-  initTheme();
-  initToast();
-  initNavigation();
-  initWorkFilter();
-  initModals();
+  initResumeModal();
   initClipboard();
-  initMotion();
+  initPaintDirector();
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initApp, { once: true });
+  document.addEventListener('DOMContentLoaded', boot, { once: true });
 } else {
-  initApp();
+  boot();
 }

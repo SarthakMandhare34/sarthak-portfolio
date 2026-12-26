@@ -1,13 +1,34 @@
 /**
- * Clipboard copy handler for [data-copy-text] controls.
- * Uses navigator.clipboard.writeText with a textarea execCommand fallback.
+ * Clipboard copy helper for [data-copy-text] controls.
+ * Uses navigator.clipboard.writeText with an offscreen textarea execCommand fallback,
+ * inline "Copied" confirmation, and optional [data-toast] notification.
  */
-
-import { showToast } from './toast.js';
 
 const RESET_DELAY = 2000;
 const activeTimers = new WeakMap();
 const originalLabels = new WeakMap();
+let toastTimer = null;
+
+function showInlineToast(message) {
+  const toast = document.querySelector('[data-toast]');
+  if (!toast) return;
+
+  if (toastTimer) {
+    window.clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+
+  const textNode = toast.querySelector('[data-toast-message]') || toast;
+  textNode.textContent = message;
+  toast.hidden = false;
+  toast.classList.add('is-visible');
+
+  toastTimer = window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+    toast.hidden = true;
+    toastTimer = null;
+  }, 2400);
+}
 
 async function copyTextToClipboard(text) {
   if (navigator.clipboard && window.isSecureContext) {
@@ -52,7 +73,7 @@ function getLabelNode(button) {
   );
 }
 
-function setCopiedState(button, copied) {
+function setCopiedState(button) {
   const prevTimer = activeTimers.get(button);
   if (prevTimer) {
     window.clearTimeout(prevTimer);
@@ -60,29 +81,26 @@ function setCopiedState(button, copied) {
   }
 
   const labelNode = getLabelNode(button);
+  button.classList.add('is-copied');
+  button.setAttribute('data-copied', 'true');
 
-  if (copied) {
-    button.classList.add('is-copied');
-    button.setAttribute('data-copied', 'true');
-
-    if (labelNode) {
-      if (!originalLabels.has(button)) {
-        originalLabels.set(button, labelNode.textContent);
-      }
-      labelNode.textContent = 'Copied';
+  if (labelNode) {
+    if (!originalLabels.has(button)) {
+      originalLabels.set(button, labelNode.textContent);
     }
-
-    const timer = window.setTimeout(() => {
-      button.classList.remove('is-copied');
-      button.removeAttribute('data-copied');
-      if (labelNode && originalLabels.has(button)) {
-        labelNode.textContent = originalLabels.get(button);
-      }
-      activeTimers.delete(button);
-    }, RESET_DELAY);
-
-    activeTimers.set(button, timer);
+    labelNode.textContent = 'Copied';
   }
+
+  const timer = window.setTimeout(() => {
+    button.classList.remove('is-copied');
+    button.removeAttribute('data-copied');
+    if (labelNode && originalLabels.has(button)) {
+      labelNode.textContent = originalLabels.get(button);
+    }
+    activeTimers.delete(button);
+  }, RESET_DELAY);
+
+  activeTimers.set(button, timer);
 }
 
 export function initClipboard() {
@@ -97,10 +115,12 @@ export function initClipboard() {
     const ok = await copyTextToClipboard(text);
 
     if (ok) {
-      setCopiedState(button, true);
-      showToast(`Copied ${label}`);
+      setCopiedState(button);
+      showInlineToast(`Copied ${label}`);
     } else {
-      showToast(`Could not copy ${label}`);
+      showInlineToast(`Could not copy ${label}`);
     }
   });
 }
+
+export { showInlineToast };

@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Paint-Brush Engine System Styles
+   - Zero flash before painting (when html.paint-ready and not reduced motion)
+   - SVG letter overlay layer
+   - Fixed 5-brush stage
+   - Fixed bottom pill status bar
+   - Full prefers-reduced-motion override
+   ========================================================================== */
+
+/* ── Zero-Flash Initial States ──────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html.paint-ready [data-paint-band],
+  html.paint-ready [data-paint-bg],
+  html.paint-ready [data-paint-sketch],
+  html.paint-ready [data-paint-color] {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Portrait frame waits hidden until the engine drops it in */
+  html.paint-ready [data-paint-portrait] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Real accessible text stays in layout for Range.getClientRects() measurement
+     while invisible behind its SVG centerline paint overlay.
+     Using -webkit-text-fill-color keeps getComputedStyle(el).color intact
+     (#790B13 / #2B1416 / #FFF0DC) for letterPainter.js! */
+  html.paint-ready [data-paint-letters] {
+    position: relative;
+    -webkit-text-fill-color: transparent;
+  }
+
+  html.paint-ready [data-paint-letters]::selection,
+  html.paint-ready [data-paint-letters] *::selection {
+    background-color: rgba(121, 11, 19, 0.22);
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Ensure revealed text fallback works cleanly if engine marks complete */
+  html.paint-ready [data-paint-letters].is-letters-native {
+    -webkit-text-fill-color: currentColor;
+  }
+
+  /* Line-art wireframe SVG strokes inside cards remain crisp; engine can animate them */
+  html.paint-ready [data-paint-band] .mockup-svg {
+    overflow: visible;
+  }
+}
+
+/* ── Letter-by-Letter SVG Overlay ───────────────────────────────────── */
+.letter-paint-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+
+.letter-paint-svg .letter-clean {
+  will-change: opacity;
+}
+
+.letter-paint-svg.is-done .letter-clean,
+[data-paint-done="true"],
+[data-paint-band][data-paint-done="true"],
+[data-paint-bg][data-paint-done="true"],
+[data-paint-sketch][data-paint-done="true"],
+[data-paint-color][data-paint-done="true"],
+[data-paint-portrait][data-paint-done="true"] {
+  will-change: auto;
+}
+
+/* ── Fixed Full-Viewport 5-Brush Stage ──────────────────────────────── */
+.brush-stage {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-brush);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Individual SVG paint brushes (bristle tip sits at local coordinate 0, 0) */
+.brush-actor,
+.paint-brush {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  filter: drop-shadow(3px 7px 9px rgba(43, 20, 22, 0.26));
+}
+
+.brush-actor svg,
+.paint-brush svg {
+  display: block;
+  overflow: visible;
+  max-width: none;
+}
+
+/* ── Fixed Bottom Status Bar ────────────────────────────────────────── */
+.paint-status {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: var(--z-status);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.56rem 1.08rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--ink);
+  color: var(--paper);
+  border: 1px solid rgba(255, 240, 220, 0.16);
+  box-shadow: var(--shadow-status);
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition:
+    background-color var(--t-base) ease,
+    border-color var(--t-base) ease,
+    opacity var(--t-base) ease;
+}
+
+.paint-status__item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paint-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 240, 220, 0.42);
+  flex-shrink: 0;
+  transition: background-color var(--t-fast) ease, transform var(--t-fast) ease;
+}
+
+.paint-status.is-painting .paint-status__dot {
+  background-color: #E04B55;
+  animation: paint-pulse 1.15s ease-in-out infinite;
+}
+
+.paint-status.is-complete .paint-status__dot {
+  background-color: #D9A77C;
+  animation: none;
+}
+
+.paint-status__sep {
+  opacity: 0.42;
+}
+
+@keyframes paint-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* ── Reduced Motion Full Accessibility Override ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html.paint-ready [data-paint-band],
+  html.paint-ready [data-paint-bg],
+  html.paint-ready [data-paint-sketch],
+  html.paint-ready [data-paint-color],
+  html.paint-ready [data-paint-portrait],
+  [data-paint-band],
+  [data-paint-bg],
+  [data-paint-sketch],
+  [data-paint-color],
+  [data-paint-portrait] {
+    clip-path: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none;
+  }
+
+  /* Restore portrait print's gentle tactile tilt under reduced motion */
+  .portrait-print {
+    transform: rotate(-3deg) !important;
+  }
+
+  html.paint-ready [data-paint-letters],
+  [data-paint-letters] {
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  .brush-stage,
+  .letter-paint-svg,
+  .paint-status {
+    display: none !important;
+  }
+}

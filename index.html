@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -7,31 +7,24 @@
   <title>Sarthak Mangesh Mandhare — Full-Stack Software Developer</title>
   <meta name="description"
     content="Portfolio of Sarthak Mangesh Mandhare, a full-stack software developer focused on frontend, building AI-powered web apps with React, TypeScript, and Node.js." />
-  <meta name="theme-color" content="#F6F2EA" />
+  <meta name="theme-color" content="#FFF0DC" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Sarthak Mangesh Mandhare — Full-Stack Software Developer" />
   <meta property="og:description"
     content="Full-stack software developer focused on frontend, building AI-powered web apps with React, TypeScript, and Node.js." />
-  <meta property="og:image" content="/images/projects/lifelink.png" />
+  <meta property="og:image" content="/images/sarthak.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Sarthak Mangesh Mandhare — Full-Stack Software Developer" />
   <meta name="twitter:description"
     content="Full-stack software developer focused on frontend, building AI-powered web apps with React, TypeScript, and Node.js." />
-  <meta name="twitter:image" content="/images/projects/lifelink.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap"
-    rel="stylesheet" />
+  <meta name="twitter:image" content="/images/sarthak.jpg" />
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('editorial-portfolio-theme');
-        var theme = saved === 'dark' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#141311' : '#F6F2EA');
+        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('paint-ready');
+        }
       } catch (e) { }
     })();
   </script>
