@@ -1,138 +1,173 @@
 /* ==========================================================================
-   Design Tokens — Editorial Poster & Tactile Paint-Brush System
-   Ground: Warm cream paper (#FFF0DC) with faint burgundy dot grid.
-   Single accent: Deep burgundy (#790B13).
-   Ink: Deep burgundy-espresso (#2B1416), muted (#6E4B4E, >= 6.8:1 on #FFF0DC).
+   Design Tokens — Dual Theme System (Dark #02225D & Light Sky Blue #E6F3FC)
+   Fluid typography & spacing for 320px → 1920px+ screens
    ========================================================================== */
 
-:root {
-  color-scheme: light;
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
 
-  /* ── Surface & Paper Palette ────────────────────────────────────────── */
-  --paper: #FFF0DC;
-  --paper-dot: rgba(121, 11, 19, 0.14);
-  --paper-dot-size: 22px;
-  --paper-card: #FFF0DC;
-  --paper-card-hover: #FFF6E8;
-  --paper-mat: #F7E5CA;
-  --paper-notebook: #FFF9EE;
-  --paper-notebook-edge: #F4E6CE;
-  --paper-print: #FFFFFF;
+  /* ── Requested Dark Mode Palette (#02225D default) ──────────────────── */
+  --bg-primary: #02225D;
+  --bg-band: #031A47;
+  --surface-card: #082D70;
+  --bg-editor: #041B4A;
+  --bg-titlebar: #062157;
+  --bg-surface-hover: #0D398A;
+  --bg-statusbar: #02153A;
+  --bg-rail: rgba(2, 21, 58, 0.72);
+  --bg-navbar: rgba(2, 34, 93, 0.88);
+  --bg-code-chip: rgba(4, 27, 74, 0.9);
+  --bg-grid-dot: rgba(147, 197, 253, 0.08);
 
-  /* ── Single Primary Accent & Brush Palette ──────────────────────────── */
-  --accent: #790B13;
-  --accent-deep: #5A080E;
-  --accent-hover: #5E080F;
-  --accent-tint: rgba(121, 11, 19, 0.08);
-  --accent-tint-strong: rgba(121, 11, 19, 0.14);
+  --border-subtle: rgba(147, 197, 253, 0.18);
+  --border-strong: rgba(147, 197, 253, 0.34);
 
-  /* Paint-brush SVG palette tokens */
-  --brush-burgundy: #790B13;
-  --brush-rose: #C47A80;
-  --brush-tan: #C89F74;
-  --brush-ink: #2B1416;
-  --brush-deep: #5A080E;
+  --text-primary: #F4F8FF;
+  --text-muted: #B9D2F2;
+  --text-on-accent: #02153A;
 
-  /* ── Ink Palette (WCAG AA/AAA verified on #FFF0DC and #790B13) ──────── */
-  --ink: #2B1416;
-  --ink-soft: #4A2B2E;
-  --ink-muted: #6E4B4E;          /* ~6.8:1 on #FFF0DC */
-  --ink-on-accent: #FFF0DC;      /* ~10.1:1 on #790B13 */
-  --ink-on-accent-muted: #F3D9BD;/* ~7.8:1 on #790B13 */
+  --accent-primary: #38BDF8;
+  --accent-color-soft: rgba(56, 189, 248, 0.14);
+  --accent-color-border: rgba(56, 189, 248, 0.38);
+  --accent-color-glow: rgba(56, 189, 248, 0.24);
 
-  /* ── Hairlines & Notebook Rules ─────────────────────────────────────── */
-  --rule: rgba(43, 20, 22, 0.18);
-  --rule-strong: rgba(43, 20, 22, 0.42);
-  --rule-accent: rgba(121, 11, 19, 0.24);
-  --rule-on-accent: rgba(255, 240, 220, 0.26);
-  --notebook-line: rgba(121, 11, 19, 0.14);
-  --notebook-margin: rgba(121, 11, 19, 0.34);
-  --notebook-row-h: 52px;
+  --accent-compiled: #4ADE80;
+  --accent-compiled-soft: rgba(74, 222, 128, 0.12);
+  --accent-compiled-border: rgba(74, 222, 128, 0.36);
 
-  /* ── Masking Tape ───────────────────────────────────────────────────── */
-  --tape-bg: rgba(235, 214, 178, 0.72);
-  --tape-edge: rgba(188, 158, 114, 0.38);
+  --accent-error: #F87171;
+  --accent-error-soft: rgba(248, 113, 113, 0.14);
+  --accent-warn: #FBBF24;
 
-  /* ── Elevation (tactile paper shadows — zero glow, zero glass) ──────── */
-  --shadow-print:
-    0 2px 5px rgba(43, 20, 22, 0.08),
-    0 18px 40px -10px rgba(43, 20, 22, 0.22),
-    0 34px 68px -26px rgba(121, 11, 19, 0.20);
-  --shadow-card:
-    0 2px 4px rgba(43, 20, 22, 0.10),
-    0 14px 30px -12px rgba(43, 20, 22, 0.26);
-  --shadow-card-hover:
-    0 6px 12px rgba(43, 20, 22, 0.14),
-    0 24px 44px -16px rgba(43, 20, 22, 0.34);
-  --shadow-notebook:
-    0 2px 6px rgba(43, 20, 22, 0.07),
-    0 20px 44px -16px rgba(43, 20, 22, 0.20),
-    4px 6px 0 -1px rgba(244, 230, 206, 0.92),
-    5px 7px 0 0 rgba(121, 11, 19, 0.12);
-  --shadow-status:
-    0 10px 30px -6px rgba(43, 20, 22, 0.36),
-    0 2px 6px rgba(43, 20, 22, 0.18);
-  --shadow-modal:
-    0 28px 72px -12px rgba(43, 20, 22, 0.34),
-    0 4px 14px rgba(43, 20, 22, 0.16);
-  --shadow-toast:
-    0 10px 28px -4px rgba(43, 20, 22, 0.34);
-  --scrim: rgba(43, 20, 22, 0.56);
+  /* ── Syntax Highlighting (Dark) ─────────────────────────────────────── */
+  --syn-keyword: #93C5FD;
+  --syn-string: #FDE68A;
+  --syn-prop: #67E8F9;
+  --syn-type: #C4B5FD;
+  --syn-comment: #7B9BC4;
+  --syn-number: #FDBA74;
+  --syn-punct: #94B2D8;
 
-  /* ── Typography ─────────────────────────────────────────────────────── */
-  --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
-  --font-body: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* ── Surface Shadows & Scrims (Dark) ────────────────────────────────── */
+  --scrim: rgba(1, 12, 34, 0.72);
+  --shadow-card: 0 10px 28px -18px rgba(1, 10, 28, 0.75);
+  --shadow-modal: 0 24px 64px -20px rgba(1, 10, 28, 0.85);
+  --shadow-toast: 0 12px 28px -10px rgba(1, 10, 28, 0.75);
 
-  /* Type Scale */
-  --text-2xs: 0.6875rem;   /* 11px */
-  --text-xs: 0.75rem;      /* 12px */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 1rem;       /* 16px */
-  --text-md: 1.125rem;     /* 18px */
-  --text-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.35rem);
-  --text-display-sm: clamp(2.4rem, 1.8rem + 2.2vw, 3.6rem);
-  --text-display-md: clamp(3rem, 2rem + 3.6vw, 5.25rem);
-  --text-display-lg: clamp(3.8rem, 2.2rem + 5.2vw, 6.75rem);
-  --text-hero-name: clamp(3.35rem, 1.8rem + 4.8vw, 6.15rem);
-  --text-hero-bg: clamp(7.2rem, 16vw + 1rem, 18.5rem);
-  --text-stat: clamp(2.6rem, 1.9rem + 2vw, 4.1rem);
+  /* ── Internal Compatibility Aliases ─────────────────────────────────── */
+  --bg-canvas: var(--bg-primary);
+  --bg-surface: var(--surface-card);
+  --accent-color: var(--accent-primary);
 
-  /* Leading & Tracking */
-  --leading-display: 0.88;
-  --leading-tight: 0.94;
-  --leading-snug: 1.25;
-  --leading-body: 1.55;
-  --tracking-display: 0.015em;
-  --tracking-hero-bg: 0.02em;
-  --tracking-caps: 0.18em;
-  --tracking-caps-tight: 0.14em;
+  /* ── Typography Families ────────────────────────────────────────────── */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* ── Layout & Rhythm ────────────────────────────────────────────────── */
-  --container-max: 1320px;
-  --container-narrow: 1080px;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --section-pad-y: clamp(4.5rem, 7.5vw, 7rem);
+  /* ── Fluid Type Scale ───────────────────────────────────────────────── */
+  --text-xs: clamp(0.7rem, 0.68rem + 0.1vw, 0.76rem);
+  --text-sm: clamp(0.82rem, 0.8rem + 0.12vw, 0.89rem);
+  --text-base: clamp(0.92rem, 0.89rem + 0.16vw, 1rem);
+  --text-lg: clamp(1.02rem, 0.96rem + 0.28vw, 1.18rem);
+  --text-display-sm: clamp(1.22rem, 1.08rem + 0.55vw, 1.58rem);
+  --text-display-md: clamp(1.75rem, 1.35rem + 1.55vw, 2.75rem);
+  --text-display-lg: clamp(2.1rem, 1.45rem + 2.6vw, 3.85rem);
+
+  --leading-display: 1.08;
+  --leading-body: 1.62;
+  --leading-mono: 1.58;
+  --tracking-display: -0.025em;
+  --tracking-caps: 0.08em;
+
+  /* ── Fluid Spacing & Container ──────────────────────────────────────── */
+  --container-max: min(100%, 1440px);
+  --container-narrow: min(100%, 1120px);
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --section-pad-y: clamp(2.5rem, 5.5vw, 4.75rem);
+  --navbar-height: 60px;
+  --statusbar-height: 32px;
+  --rail-width: 52px;
 
   /* ── Radii ──────────────────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-frame: 14px;
   --radius-pill: 999px;
-  --radius-card: 6px;
-  --radius-frame: 8px;
-  --radius-print: 2px;
-  --radius-sm: 4px;
 
   /* ── Motion ─────────────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --t-fast: 160ms;
-  --t-base: 260ms;
+  --t-fast: 150ms;
+  --t-base: 240ms;
+  --t-slow: 420ms;
 
-  /* ── Stacking Context ───────────────────────────────────────────────── */
+  /* ── Layering ───────────────────────────────────────────────────────── */
   --z-bg: 0;
-  --z-hero-word: 1;
-  --z-hero-print: 2;
-  --z-content: 3;
-  --z-brush: 60;
-  --z-status: 70;
-  --z-modal: 100;
-  --z-toast: 120;
+  --z-content: 2;
+  --z-rail: 8;
+  --z-navbar: 40;
+  --z-split-drawer: 65;
+  --z-statusbar: 70;
+  --z-modal: 90;
+  --z-palette: 100;
+  --z-toast: 110;
+  --z-boot-overlay: 130;
+}
+
+/* ── Requested Light Mode Palette (Sky Blue theme) ──────────────────────── */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-primary: #E6F3FC;
+  --bg-band: #D6ECFA;
+  --surface-card: #FFFFFF;
+  --bg-editor: #F0F8FF;
+  --bg-titlebar: #DDF0FC;
+  --bg-surface-hover: #EDF6FE;
+  --bg-statusbar: #CBE5F8;
+  --bg-rail: rgba(214, 236, 250, 0.86);
+  --bg-navbar: rgba(230, 243, 252, 0.92);
+  --bg-code-chip: #E4F2FC;
+  --bg-grid-dot: rgba(2, 34, 93, 0.06);
+
+  --border-subtle: rgba(2, 34, 93, 0.14);
+  --border-strong: rgba(2, 34, 93, 0.28);
+
+  --text-primary: #02225D;
+  --text-muted: #2C4A7A;
+  --text-on-accent: #FFFFFF;
+
+  --accent-primary: #0284C7;
+  --accent-color-soft: rgba(2, 132, 199, 0.11);
+  --accent-color-border: rgba(2, 132, 199, 0.34);
+  --accent-color-glow: rgba(2, 132, 199, 0.2);
+
+  --accent-compiled: #15803D;
+  --accent-compiled-soft: rgba(21, 128, 61, 0.11);
+  --accent-compiled-border: rgba(21, 128, 61, 0.3);
+
+  --accent-error: #B91C1C;
+  --accent-error-soft: rgba(185, 28, 28, 0.1);
+  --accent-warn: #B45309;
+
+  /* ── Syntax Highlighting (Light — crisp contrast on #F0F8FF) ────────── */
+  --syn-keyword: #0369A1;
+  --syn-string: #9A3412;
+  --syn-prop: #0E7490;
+  --syn-type: #6D28D9;
+  --syn-comment: #5B769E;
+  --syn-number: #B45309;
+  --syn-punct: #47658E;
+
+  /* ── Surface Shadows & Scrims (Light) ───────────────────────────────── */
+  --scrim: rgba(2, 34, 93, 0.42);
+  --shadow-card: 0 10px 26px -18px rgba(2, 34, 93, 0.22);
+  --shadow-modal: 0 24px 60px -20px rgba(2, 34, 93, 0.35);
+  --shadow-toast: 0 12px 26px -10px rgba(2, 34, 93, 0.28);
+
+  /* ── Compatibility Aliases ──────────────────────────────────────────── */
+  --bg-canvas: var(--bg-primary);
+  --bg-surface: var(--surface-card);
+  --accent-color: var(--accent-primary);
 }

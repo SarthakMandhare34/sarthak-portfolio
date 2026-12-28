@@ -26,7 +26,6 @@ export const PERSON = {
 };
 
 export const PORTRAIT = {
-  sketchSrc: '/images/me-sketch.png',
   colorSrc: '/images/me-cutout.png',
   width: 1000,
   height: 1050,

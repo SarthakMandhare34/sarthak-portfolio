@@ -123,4 +123,4 @@ export function initClipboard() {
   });
 }
 
-export { showInlineToast };
+export { copyTextToClipboard, showInlineToast };

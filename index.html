@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
@@ -7,8 +7,26 @@
   <title>Sarthak Mangesh Mandhare — Full-Stack Software Developer</title>
   <meta name="description"
     content="Portfolio of Sarthak Mangesh Mandhare, a full-stack software developer focused on frontend, building AI-powered web apps with React, TypeScript, and Node.js." />
-  <meta name="theme-color" content="#FFF0DC" />
+  <meta name="theme-color" content="#02225D" />
+  <script>
+    (function () {
+      try {
+        var saved = window.localStorage.getItem('portfolio-compiler-theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#E6F3FC' : '#02225D');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Sarthak Mangesh Mandhare — Full-Stack Software Developer" />
   <meta property="og:description"
@@ -19,15 +37,6 @@
   <meta name="twitter:description"
     content="Full-stack software developer focused on frontend, building AI-powered web apps with React, TypeScript, and Node.js." />
   <meta name="twitter:image" content="/images/sarthak.jpg" />
-  <script>
-    (function () {
-      try {
-        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.classList.add('paint-ready');
-        }
-      } catch (e) { }
-    })();
-  </script>
 </head>
 
 <body>

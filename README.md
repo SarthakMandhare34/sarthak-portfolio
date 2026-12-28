@@ -51,17 +51,21 @@ sarthak-portfolio/
 ├── vite.config.js          # Vite configuration
 ├── README.md               # Project documentation
 ├── public/                 # Static assets
+│   ├── favicon.svg
 │   ├── Sarthak_Mandhare_Resume.pdf
 │   ├── certificates/       # Verified internship certificate PDFs
-│   └── images/             # Profile photo and project preview screenshots
+│   └── images/             # Profile photos and project preview screenshots
+│       ├── me-cutout.png
 │       ├── sarthak.jpg
 │       └── projects/
 └── src/                    # Source code
-    ├── index.css           # Styling, design tokens, and animations
-    ├── main.js             # Client controller for theme, modals, and navigation
-    └── utils/
-        ├── download.js     # Resume and certificate download utility
-        └── scrollAnimations.js # Scroll reveal animations
+    ├── main.js             # Application entry point
+    ├── compiler/           # Boot sequence, scroll compiler, theme & status bar
+    ├── components/         # App markup, SVG icons, and HeatSafe AI wireframe
+    ├── data/               # Single source of truth (portfolio.js)
+    ├── features/           # PDF viewer modal and clipboard helpers
+    ├── styles/             # Dual-theme design tokens and fluid stylesheets
+    └── utils/              # Blob download utility
 ```
 
 ---

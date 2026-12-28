@@ -1,38 +1,38 @@
 /**
  * Application entry point.
- * Loads self-hosted fonts, imports stylesheets in exact cascade order,
- * renders the portfolio markup, and initializes interactive features
- * and the 5-brush self-painting director.
+ * Imports stylesheets in exact cascade order, initializes the dual-theme system,
+ * renders the portfolio, and starts interactive & compiler modules.
  */
-
-import '@fontsource/bebas-neue/400.css';
-import '@fontsource/instrument-sans/400.css';
-import '@fontsource/instrument-sans/500.css';
-import '@fontsource/instrument-sans/600.css';
-import '@fontsource/instrument-sans/700.css';
 
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
 import './styles/sections.css';
-import './styles/paint.css';
+import './styles/ide.css';
 import './styles/overlays.css';
 import './styles/responsive.css';
 
 import { renderApp } from './components/app.js';
 import { initResumeModal } from './features/resumeModal.js';
 import { initClipboard } from './features/clipboard.js';
-import { initPaintDirector } from './paint/director.js';
+import { initBootSequence } from './compiler/bootSequence.js';
+import { initScrollCompiler } from './compiler/scrollCompiler.js';
+import { initLiveEditor, initTheme } from './compiler/liveEditor.js';
+import { initStatusBar } from './compiler/statusBar.js';
 
 function boot() {
   const root = document.getElementById('app');
   if (!root) return;
 
+  initTheme();
   root.innerHTML = renderApp();
 
   initResumeModal();
   initClipboard();
-  initPaintDirector();
+  initLiveEditor();
+  initStatusBar();
+  initBootSequence();
+  initScrollCompiler();
 }
 
 if (document.readyState === 'loading') {
