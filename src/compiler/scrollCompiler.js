@@ -1,71 +1,40 @@
 /**
  * @file scrollCompiler.js
- * @description Scroll-synced compiler & active section tracker.
- *
- * 1) Compiles each section from raw blueprint → rendered UI as it enters view
- *    (respects prefers-reduced-motion: reduce).
- * 2) Reliably tracks the active visible section as the user scrolls UP or DOWN
- *    in BOTH Design mode (window scroll) AND Split IDE mode (preview pane scroll),
- *    dispatching `portfolio:active-section-change` so the code panel, active tab,
- *    navbar links, and bottom status bar breadcrumb stay continuously in sync.
+ * @description Scroll-driven section compiler & active-section tracker.
+ * Combines IntersectionObserver with a requestAnimationFrame scroll/resize
+ * position fallback (rect.top <= window.innerHeight * 0.92) so fast scrolling
+ * never skips a section. Strictly respects existing 'compiling', 'compiled',
+ * and user-toggled 'source' states—only auto-compiles sections in 'raw' state.
  */
 
 import { SECTION_CODE_META } from './liveEditor.js';
+import { compileSection } from './sectionCompiler.js';
 
-const SECTION_ORDER = ['hero', 'projects', 'credentials', 'contact'];
-const COMPILE_DURATION_MS = 420;
+const SECTION_ORDER = ['overview', 'projects', 'experience', 'contact'];
 
 let sectionObserver = null;
 let compileObserver = null;
-let activeSectionId = 'hero';
+let activeSectionId = 'overview';
 let scrollRaf = null;
 let listenersBound = false;
-
-function prefersReducedMotion() {
-  try {
-    return Boolean(
-      window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  } catch {
-    return false;
-  }
-}
+let navLockUntil = 0;
+let navJumpToken = 0;
+let activeNavJumps = 0;
 
 function getAllTrackedSections() {
   return SECTION_ORDER.map((id) => document.getElementById(id)).filter(Boolean);
 }
 
-function markSectionCompiled(section, { animate = true } = {}) {
-  if (!section || section.dataset.compileState === 'compiled') return;
-
-  const pill = section.querySelector('[data-compile-pill]');
-  if (!animate) {
-    section.dataset.compileState = 'compiled';
-    section.classList.remove('is-compiling');
-    if (pill) {
-      pill.classList.add('is-compiled');
-      pill.textContent = '✓ Compiled';
-    }
-    return;
-  }
-
-  section.classList.add('is-compiling');
-  window.setTimeout(() => {
-    section.dataset.compileState = 'compiled';
-    section.classList.remove('is-compiling');
-    if (pill) {
-      pill.classList.add('is-compiled');
-      pill.textContent = '✓ HMR compiled';
-    }
-  }, COMPILE_DURATION_MS);
+function autoCompileIfRaw(sectionEl) {
+  if (!sectionEl || sectionEl.dataset.compileState !== 'raw') return;
+  compileSection(sectionEl);
+  compileObserver?.unobserve(sectionEl);
 }
 
 function setActiveSection(nextId) {
   if (!nextId || !SECTION_CODE_META[nextId] || nextId === activeSectionId) return;
   activeSectionId = nextId;
 
-  // Highlight active nav link
   document.querySelectorAll('[data-nav-link]').forEach((link) => {
     const href = link.getAttribute('href') || '';
     const isActive = href === `#${nextId}`;
@@ -89,23 +58,54 @@ function setActiveSection(nextId) {
   );
 }
 
+export function setActiveSectionById(sectionId, { lockMs = 0 } = {}) {
+  if (!SECTION_CODE_META[sectionId]) return;
+  if (lockMs > 0) {
+    navLockUntil = performance.now() + lockMs;
+  }
+  const el = document.getElementById(sectionId);
+  if (el) {
+    autoCompileIfRaw(el);
+  }
+  setActiveSection(sectionId);
+}
+
+function checkRawSectionsInViewport() {
+  if (activeNavJumps > 0) return;
+  const viewportH = window.innerHeight || 900;
+  const triggerY = viewportH * 0.92;
+
+  document.querySelectorAll('[data-compile-section]').forEach((sec) => {
+    if (sec.dataset.compileState !== 'raw') return;
+    const rect = sec.getBoundingClientRect();
+    if ((rect.height > 0 || rect.width > 0) && rect.top <= triggerY) {
+      autoCompileIfRaw(sec);
+    }
+  });
+}
+
 function detectActiveSectionByCenter() {
+  checkRawSectionsInViewport();
+
+  if (performance.now() < navLockUntil) return;
+
   const sections = getAllTrackedSections();
   if (sections.length === 0) return;
 
   const viewportH = window.innerHeight || 900;
   const targetY = viewportH * 0.38;
 
-  // If near top of page, always hero
   if ((window.scrollY || 0) < 120) {
+    autoCompileIfRaw(sections[0]);
     setActiveSection(sections[0].id);
     return;
   }
 
-  // If near bottom of page, always contact
   const docH = document.documentElement.scrollHeight;
   if ((window.scrollY || 0) + viewportH >= docH - 60) {
-    setActiveSection(sections[sections.length - 1].id);
+    const lastEl = sections[sections.length - 1];
+    autoCompileIfRaw(lastEl);
+    setActiveSection(lastEl.id);
     return;
   }
 
@@ -114,10 +114,8 @@ function detectActiveSectionByCenter() {
 
   for (const el of sections) {
     const rect = el.getBoundingClientRect();
-    // Section spans across target line -> immediate winner
     if (rect.top <= targetY && rect.bottom >= targetY) {
       bestId = el.id;
-      bestDistance = 0;
       break;
     }
     const center = rect.top + rect.height / 2;
@@ -128,6 +126,10 @@ function detectActiveSectionByCenter() {
     }
   }
 
+  const activeEl = document.getElementById(bestId);
+  if (activeEl) {
+    autoCompileIfRaw(activeEl);
+  }
   setActiveSection(bestId);
 }
 
@@ -143,8 +145,8 @@ function setupCompileObserver() {
   const compilables = document.querySelectorAll('[data-compile-section]');
   if (compilables.length === 0) return;
 
-  if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
-    compilables.forEach((sec) => markSectionCompiled(sec, { animate: false }));
+  if (typeof IntersectionObserver === 'undefined') {
+    compilables.forEach((sec) => autoCompileIfRaw(sec));
     return;
   }
 
@@ -154,16 +156,15 @@ function setupCompileObserver() {
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          markSectionCompiled(entry.target, { animate: true });
-          compileObserver?.unobserve(entry.target);
+          autoCompileIfRaw(entry.target);
         }
       }
     },
-    { threshold: [0.12, 0.28], rootMargin: '0px 0px -8% 0px' }
+    { threshold: [0.02, 0.12], rootMargin: '0px 0px -8% 0px' }
   );
 
   compilables.forEach((sec) => {
-    if (sec.dataset.compileState !== 'compiled') {
+    if (sec.dataset.compileState === 'raw') {
       compileObserver.observe(sec);
     }
   });
@@ -181,7 +182,7 @@ function setupActiveSectionObserver() {
         scheduleActiveCheck();
       },
       {
-        rootMargin: '-30% 0px -45% 0px',
+        rootMargin: '-28% 0px -42% 0px',
         threshold: [0, 0.25, 0.5, 0.75],
       }
     );
@@ -197,47 +198,118 @@ export function getActiveSection() {
 }
 
 export function compileAllSectionsNow() {
+  const pending = [];
   document.querySelectorAll('[data-compile-section]').forEach((sec) => {
-    markSectionCompiled(sec, { animate: false });
+    if (sec.dataset.compileState === 'raw') {
+      pending.push(compileSection(sec));
+      compileObserver?.unobserve(sec);
+    }
   });
-}
-
-export function refreshScrollCompiler() {
-  setupCompileObserver();
-  setupActiveSectionObserver();
-  scheduleActiveCheck();
+  return Promise.all(pending);
 }
 
 export function initScrollCompiler() {
   setupCompileObserver();
   setupActiveSectionObserver();
 
-  // Emit initial state cleanly so status bar & nav start synced
   const meta = SECTION_CODE_META[activeSectionId];
-  window.dispatchEvent(
-    new CustomEvent('portfolio:active-section-change', {
-      detail: {
-        sectionId: activeSectionId,
-        fileName: meta.fileName,
-        breadcrumb: meta.breadcrumb,
-      },
-    })
-  );
+  if (meta) {
+    window.dispatchEvent(
+      new CustomEvent('portfolio:active-section-change', {
+        detail: {
+          sectionId: activeSectionId,
+          fileName: meta.fileName,
+          breadcrumb: meta.breadcrumb,
+        },
+      })
+    );
+  }
 
   if (!listenersBound) {
     listenersBound = true;
+
     window.addEventListener('scroll', scheduleActiveCheck, { passive: true });
     window.addEventListener('resize', scheduleActiveCheck, { passive: true });
-    window.addEventListener('portfolio:view-mode-change', () => {
-      window.requestAnimationFrame(() => {
-        setupActiveSectionObserver();
-        detectActiveSectionByCenter();
-      });
+
+    const unlockNavScroll = () => {
+      navLockUntil = 0;
+      navJumpToken += 1;
+    };
+    window.addEventListener('wheel', unlockNavScroll, { passive: true });
+    window.addEventListener('touchstart', unlockNavScroll, { passive: true });
+    window.addEventListener('pointerdown', unlockNavScroll, { passive: true });
+
+    document.addEventListener('click', async (event) => {
+      const link = event.target.closest('[data-nav-link]');
+      if (!link) return;
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#')) return;
+      const targetId = href.slice(1);
+      if (!SECTION_CODE_META[targetId]) return;
+
+      event.preventDefault();
+      if (window.location.hash !== `#${targetId}`) {
+        try {
+          window.history.replaceState(null, '', `#${targetId}`);
+        } catch {
+          // Ignore history restrictions
+        }
+      }
+
+      const myJumpToken = ++navJumpToken;
+      setActiveSectionById(targetId, { lockMs: 1200 });
+
+      const targetEl = document.getElementById(targetId);
+      const allSections = Array.from(document.querySelectorAll('[data-compile-section]'));
+      const targetIdx = targetEl ? allSections.indexOf(targetEl) : -1;
+      const sectionsUpToTarget =
+        targetIdx >= 0
+          ? allSections.slice(0, targetIdx + 1)
+          : targetEl
+            ? [targetEl]
+            : [];
+
+      const pendingCompiles = [];
+      for (const sec of sectionsUpToTarget) {
+        const state = sec.dataset.compileState || 'raw';
+        if (state === 'raw' || state === 'compiling') {
+          compileObserver?.unobserve(sec);
+          pendingCompiles.push(compileSection(sec));
+        }
+      }
+
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+
+      if (pendingCompiles.length > 0) {
+        activeNavJumps += 1;
+        try {
+          await Promise.all(pendingCompiles);
+        } finally {
+          activeNavJumps = Math.max(0, activeNavJumps - 1);
+        }
+        if (myJumpToken !== navJumpToken) return;
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+        setActiveSectionById(targetId, { lockMs: 500 });
+        checkRawSectionsInViewport();
+      }
     });
-    window.addEventListener('portfolio:boot-complete', () => {
-      window.requestAnimationFrame(() => {
-        scheduleActiveCheck();
-      });
+
+    window.addEventListener('portfolio:section-compiled', () => {
+      scheduleActiveCheck();
     });
   }
 }

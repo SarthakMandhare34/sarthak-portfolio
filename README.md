@@ -58,14 +58,12 @@ sarthak-portfolio/
 │       ├── me-cutout.png
 │       ├── sarthak.jpg
 │       └── projects/
-└── src/                    # Source code
-    ├── main.js             # Application entry point
-    ├── compiler/           # Boot sequence, scroll compiler, theme & status bar
-    ├── components/         # App markup, SVG icons, and HeatSafe AI wireframe
-    ├── data/               # Single source of truth (portfolio.js)
-    ├── features/           # PDF viewer modal and clipboard helpers
-    ├── styles/             # Dual-theme design tokens and fluid stylesheets
-    └── utils/              # Blob download utility
+└── src/                    # Domain-based source code
+    ├── entry.js            # Application entry point
+    ├── profile/            # Portfolio data & media metadata (portfolio.js)
+    ├── compiler/           # Real DOM/CSS section compiler, scroll sync, status bar & theme editor
+    ├── interface/          # App shell, icons, wireframe mockup, modals, clipboard & download
+    └── appearance/         # Fluid design tokens, layout, sections, IDE chrome & responsive rules
 ```
 
 ---

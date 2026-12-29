@@ -1,0 +1,476 @@
+/* ==========================================================================
+   IDE Chrome — Slim Persistent Status Bar & Editable theme.config.css Modal
+   ========================================================================== */
+
+/* ── Slim Bottom Status Bar ─────────────────────────────────────────── */
+.ide-statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-statusbar);
+  min-height: var(--statusbar-height);
+  height: var(--statusbar-height);
+  padding-inline: clamp(0.5rem, 1.5vw, 1rem);
+  background-color: var(--bg-statusbar);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-primary);
+  transition: background-color var(--t-base) ease, border-color var(--t-base) ease;
+}
+
+.ide-statusbar__left,
+.ide-statusbar__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.32rem, 0.8vw, 0.55rem);
+  min-width: 0;
+}
+
+.ide-statusbar__right {
+  flex-shrink: 0;
+}
+
+.ide-statusbar__branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent-primary);
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ide-statusbar__compiled {
+  color: var(--accent-compiled);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ide-statusbar__crumb {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.48rem;
+  border-radius: 4px;
+  background-color: var(--accent-color-soft);
+  border: 1px solid var(--accent-color-border);
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.ide-statusbar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  min-height: 24px;
+  padding: 0.14rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-editor);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+
+.ide-statusbar__btn:hover,
+.ide-statusbar__btn:focus-visible {
+  background-color: var(--accent-color-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.ide-theme-btn {
+  border-color: var(--border-strong);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.ide-statusbar__btn:focus-visible,
+.theme-field__swatch:focus-visible,
+.theme-mode-pill:focus-visible,
+.theme-modal__close:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+/* ── Editable theme.config.css Drawer / Modal ───────────────────────── */
+.theme-modal[hidden] {
+  display: none;
+}
+
+.theme-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.65rem, 2.5vw, 1.5rem);
+}
+
+.theme-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity var(--t-base) ease;
+}
+
+.theme-modal.is-open .theme-modal__backdrop {
+  opacity: 1;
+}
+
+.theme-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(94vw, 520px);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-band);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-frame);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(0.985);
+  transition: opacity var(--t-base) ease, transform 240ms var(--ease-out);
+}
+
+.theme-modal.is-open .theme-modal__dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.theme-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  background-color: var(--bg-titlebar);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.theme-modal__header-left,
+.theme-modal__heading,
+.theme-modal__title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.theme-modal__title {
+  font-family: var(--font-mono);
+  font-size: clamp(0.84rem, 0.8rem + 0.25vw, 0.98rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-modal__close {
+  flex-shrink: 0;
+}
+
+.theme-modal__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: clamp(0.95rem, 2.2vw, 1.3rem);
+  background-color: var(--bg-editor);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ── Theme Editor Form & Live CSS Preview ───────────────────────────── */
+.theme-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.theme-editor__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.theme-editor__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.theme-editor__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+}
+
+.theme-editor__badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-compiled-border);
+  background-color: var(--accent-compiled-soft);
+  color: var(--accent-compiled);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.theme-editor__sub,
+.theme-editor__notice {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.theme-editor__notice {
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-band);
+  font-family: var(--font-mono);
+}
+
+.theme-mode-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.theme-mode-pill {
+  padding: 0.48rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-card);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  transition: border-color var(--t-fast) ease, color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+
+.theme-mode-pill.is-active {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-color-soft);
+  color: var(--accent-primary);
+}
+
+.theme-editor__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.theme-editor__grid,
+.theme-editor__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .theme-editor__grid,
+  .theme-editor__fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.theme-field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.theme-field__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--syn-prop);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-field__hint,
+.theme-field__desc {
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-field__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.theme-field__swatch {
+  width: 36px;
+  height: 34px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-card);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.theme-field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-band);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.theme-field__input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.theme-editor__error {
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-error);
+  background-color: var(--accent-error-soft);
+  color: var(--accent-error);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.theme-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.theme-editor__preview {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-band);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.theme-editor__preview-head {
+  padding: 0.38rem 0.75rem;
+  background-color: var(--bg-titlebar);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.theme-editor__pre {
+  margin: 0;
+  padding: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ── Sleek Scrollbars ───────────────────────────────────────────────── */
+.theme-modal__body::-webkit-scrollbar,
+.theme-editor__pre::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.theme-modal__body::-webkit-scrollbar-track,
+.theme-editor__pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.theme-modal__body::-webkit-scrollbar-thumb,
+.theme-editor__pre::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+.theme-modal__body::-webkit-scrollbar-thumb:hover,
+.theme-editor__pre::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-modal__backdrop,
+  .theme-modal__dialog {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ── Compact Status Bar Spacing (641px–880px) ───────────────────────── */
+@media (min-width: 641px) and (max-width: 880px) {
+  .ide-statusbar {
+    padding-inline: 0.45rem;
+    gap: 0.32rem;
+  }
+
+  .ide-statusbar__left,
+  .ide-statusbar__right {
+    gap: 0.28rem;
+  }
+
+  .ide-statusbar__crumb {
+    max-width: 125px;
+  }
+
+  .ide-statusbar__btn {
+    padding: 0.14rem 0.38rem;
+    font-size: 0.65rem;
+  }
+}

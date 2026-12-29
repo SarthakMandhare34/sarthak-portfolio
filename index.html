@@ -21,6 +21,168 @@
       }
     })();
   </script>
+  <style id="inline-loader-styles">
+    body.has-boot-open {
+      overflow: hidden;
+    }
+
+    #boot-loader[hidden] {
+      display: none !important;
+    }
+
+    .boot-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.75rem, 3vw, 2rem);
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      transition: opacity 200ms ease;
+    }
+
+    html[data-theme="dark"] .boot-loader {
+      --loader-bg: #02225D;
+      --loader-surface: #041B4A;
+      --loader-titlebar: #062157;
+      --loader-accent: #38BDF8;
+      --loader-text: #F4F8FF;
+      --loader-muted: #B9D2F2;
+      --loader-border: rgba(147, 197, 253, 0.24);
+      --loader-ready: #4ADE80;
+      background-color: var(--loader-bg);
+      color: var(--loader-text);
+    }
+
+    html[data-theme="light"] .boot-loader {
+      --loader-bg: #E6F3FC;
+      --loader-surface: #F0F8FF;
+      --loader-titlebar: #DDF0FC;
+      --loader-accent: #0284C7;
+      --loader-text: #02225D;
+      --loader-muted: #2C4A7A;
+      --loader-border: rgba(2, 34, 93, 0.18);
+      --loader-ready: #15803D;
+      background-color: var(--loader-bg);
+      color: var(--loader-text);
+    }
+
+    .boot-loader.is-exiting {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .boot-loader__terminal {
+      width: min(100%, 680px);
+      max-height: min(86dvh, 520px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      border: 1px solid var(--loader-border);
+      background-color: var(--loader-surface);
+      box-shadow: 0 20px 56px -18px rgba(1, 12, 34, 0.45);
+      overflow: hidden;
+    }
+
+    .boot-loader__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      background-color: var(--loader-titlebar);
+      border-bottom: 1px solid var(--loader-border);
+      font-size: 0.75rem;
+    }
+
+    .boot-loader__title {
+      font-weight: 600;
+      color: var(--loader-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .boot-loader__status {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.58rem;
+      border-radius: 999px;
+      border: 1px solid var(--loader-accent);
+      color: var(--loader-accent);
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .boot-loader__status.is-ready {
+      border-color: var(--loader-ready);
+      color: var(--loader-ready);
+    }
+
+    .boot-loader__log {
+      list-style: none;
+      margin: 0;
+      padding: 0.75rem 0.9rem;
+      flex: 1 1 auto;
+      min-height: 150px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+
+    .boot-loader__item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.65rem;
+      color: var(--loader-muted);
+      min-width: 0;
+    }
+
+    .boot-loader__item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      color: var(--loader-text);
+    }
+
+    .boot-loader__item-meta {
+      flex-shrink: 0;
+      color: var(--loader-accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .boot-loader__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.9rem;
+      border-top: 1px solid var(--loader-border);
+      background-color: var(--loader-titlebar);
+      font-size: 0.72rem;
+      color: var(--loader-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .boot-loader,
+      .boot-loader__status {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,8 +203,107 @@
 
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
+  <div id="boot-loader" class="boot-loader" role="status" aria-live="polite" aria-label="Portfolio compiler network loader">
+    <div class="boot-loader__terminal">
+      <div class="boot-loader__header">
+        <span class="boot-loader__title">sarthak-portfolio — compiler-loader</span>
+        <span class="boot-loader__status" data-loader-status>initializing</span>
+      </div>
+      <ul id="boot-loader-log" class="boot-loader__log" data-loader-log></ul>
+      <div class="boot-loader__footer">
+        <span>network &amp; asset observer</span>
+        <span id="boot-loader-metrics" data-loader-metrics>0 resources · measuring...</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var buffer = (window.__PORTFOLIO_NET_BUFFER__ = window.__PORTFOLIO_NET_BUFFER__ || []);
+      var loggedKeys = (window.__PORTFOLIO_LOGGED_KEYS__ =
+        window.__PORTFOLIO_LOGGED_KEYS__ instanceof Set ? window.__PORTFOLIO_LOGGED_KEYS__ : new Set());
+      var bootStart = (window.__PORTFOLIO_BOOT_START__ =
+        typeof window.__PORTFOLIO_BOOT_START__ === 'number' ? window.__PORTFOLIO_BOOT_START__ : performance.now());
+
+      var logEl = document.getElementById('boot-loader-log');
+      var metricsEl = document.getElementById('boot-loader-metrics');
+
+      function formatResourceName(rawName) {
+        try {
+          var u = new URL(rawName, window.location.href);
+          if (u.origin === window.location.origin) return u.pathname || rawName;
+          return u.hostname + u.pathname;
+        } catch (e) {
+          return String(rawName || 'resource');
+        }
+      }
+
+      function appendResource(entry) {
+        if (!entry || !entry.name) return;
+        var resKey = entry.name + ':' + Math.round(entry.startTime || 0);
+        if (loggedKeys.has(resKey)) return;
+        loggedKeys.add(resKey);
+
+        var item = {
+          resKey: resKey,
+          name: entry.name,
+          initiatorType: entry.initiatorType || 'resource',
+          duration: typeof entry.duration === 'number' ? entry.duration : 0,
+          transferSize: typeof entry.transferSize === 'number' ? entry.transferSize : 0,
+          startTime: typeof entry.startTime === 'number' ? entry.startTime : 0
+        };
+        buffer.push(item);
+
+        if (logEl) {
+          var li = document.createElement('li');
+          li.className = 'boot-loader__item';
+          li.setAttribute('data-res-key', resKey);
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'boot-loader__item-name';
+          nameSpan.textContent = '[' + item.initiatorType + '] ' + formatResourceName(item.name);
+
+          var metaSpan = document.createElement('span');
+          metaSpan.className = 'boot-loader__item-meta';
+          metaSpan.textContent = item.duration > 0 ? item.duration.toFixed(1) + 'ms' : 'cached';
+
+          li.appendChild(nameSpan);
+          li.appendChild(metaSpan);
+          logEl.appendChild(li);
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        if (metricsEl) {
+          var elapsed = Math.max(0.1, performance.now() - bootStart).toFixed(0);
+          var count = buffer.length;
+          metricsEl.textContent = count + (count === 1 ? ' resource' : ' resources') + ' · ' + elapsed + 'ms';
+        }
+      }
+
+      try {
+        if (typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
+          var initial = performance.getEntriesByType('resource');
+          for (var i = 0; i < initial.length; i++) {
+            appendResource(initial[i]);
+          }
+        }
+      } catch (e) {}
+
+      try {
+        if (typeof PerformanceObserver !== 'undefined') {
+          var observer = new PerformanceObserver(function (list) {
+            var entries = list.getEntries();
+            for (var j = 0; j < entries.length; j++) {
+              appendResource(entries[j]);
+            }
+          });
+          observer.observe({ type: 'resource', buffered: true });
+          window.__PORTFOLIO_BOOT_OBSERVER__ = observer;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <div id="app"></div>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/entry.js"></script>
 </body>
 
 </html>

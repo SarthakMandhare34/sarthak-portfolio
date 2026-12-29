@@ -131,3 +131,11 @@
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-modal__backdrop,
+  .pdf-modal__dialog,
+  .toast {
+    transition: none !important;
+  }
+}

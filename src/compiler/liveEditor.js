@@ -1,14 +1,15 @@
 /**
  * @file liveEditor.js
  * @description Dual-theme engine (Dark #02225D / Light Sky Blue #E6F3FC),
- * strict READ-ONLY syntax-highlighted code generators for all portfolio sections,
- * and the ONLY editable panel: theme.config.css (CSS color variables + Apply / Reset).
+ * strict READ-ONLY Vanilla JS / JSON syntax-highlighted code renderer for all sections,
+ * and the ONLY editable configuration: theme.config.css drawer/modal (7 CSS color tokens).
  *
- * Visitors CANNOT edit any portfolio content, headlines, bio, projects, or markup.
+ * Visitors CANNOT edit any portfolio data, copy, projects, or markup.
  */
 
-import { CONTACT, JOURNEY, PERSON, PROJECTS, RESUME, SKILLS, STATS } from '../data/portfolio.js';
-import { showInlineToast } from '../features/clipboard.js';
+import { CONTACT, JOURNEY, PERSON, PORTRAIT, PROJECTS, RESUME, SKILLS, STATS } from '../profile/portfolio.js';
+import { showInlineToast } from '../interface/clipboard.js';
+import { iconLock, iconMoon, iconSun } from '../interface/icons.js';
 
 const THEME_STORAGE_KEY = 'portfolio-compiler-theme';
 const THEME_VARS_STORAGE_KEY = 'portfolio-compiler-theme-vars';
@@ -16,58 +17,104 @@ const THEME_VARS_STORAGE_KEY = 'portfolio-compiler-theme-vars';
 export const THEME_PRESETS = {
   dark: {
     '--bg-primary': '#02225D',
+    '--bg-band': '#031A47',
     '--surface-card': '#082D70',
+    '--bg-editor': '#041B4A',
+    '--text-primary': '#F4F8FF',
+    '--text-muted': '#B9D2F2',
     '--accent-primary': '#38BDF8',
   },
   light: {
     '--bg-primary': '#E6F3FC',
+    '--bg-band': '#D6ECFA',
     '--surface-card': '#FFFFFF',
+    '--bg-editor': '#F0F8FF',
+    '--text-primary': '#02225D',
+    '--text-muted': '#2C4A7A',
     '--accent-primary': '#0284C7',
   },
 };
 
+export const EDITABLE_VAR_KEYS = [
+  '--bg-primary',
+  '--bg-band',
+  '--surface-card',
+  '--bg-editor',
+  '--text-primary',
+  '--text-muted',
+  '--accent-primary',
+];
+
+const TOKEN_LABELS = {
+  '--bg-primary': 'Canvas Background',
+  '--bg-band': 'Secondary Band',
+  '--surface-card': 'Elevated Card',
+  '--bg-editor': 'Code Surface',
+  '--text-primary': 'Primary Text',
+  '--text-muted': 'Muted Text',
+  '--accent-primary': 'Accent Color',
+};
+
+const ACCENT_DERIVED_KEYS = [
+  '--accent-color-soft',
+  '--accent-color-border',
+  '--accent-color-glow',
+  '--accent-soft',
+  '--accent-border',
+  '--accent-glow',
+];
+
 export const SECTION_CODE_META = {
-  hero: {
-    id: 'hero',
-    fileName: 'hero.tsx',
-    breadcrumb: 'src / hero.tsx',
-    lang: 'ts',
+  overview: {
+    id: 'overview',
+    fileName: 'overview.js',
+    breadcrumb: 'src / profile / overview.js',
+    lang: 'js',
     readOnly: true,
   },
   projects: {
     id: 'projects',
-    fileName: 'projects.tsx',
-    breadcrumb: 'src / projects / index.tsx',
-    lang: 'ts',
+    fileName: 'projects.js',
+    breadcrumb: 'src / profile / projects.js',
+    lang: 'js',
     readOnly: true,
   },
-  credentials: {
-    id: 'credentials',
-    fileName: 'credentials.json',
-    breadcrumb: 'src / credentials.json',
+  experience: {
+    id: 'experience',
+    fileName: 'experience.json',
+    breadcrumb: 'src / profile / experience.json',
     lang: 'json',
     readOnly: true,
   },
   contact: {
     id: 'contact',
-    fileName: 'contact.ts',
-    breadcrumb: 'src / contact.ts',
-    lang: 'ts',
+    fileName: 'contact.js',
+    breadcrumb: 'src / profile / contact.js',
+    lang: 'js',
     readOnly: true,
   },
   theme: {
     id: 'theme',
     fileName: 'theme.config.css',
-    breadcrumb: 'src / styles / theme.config.css',
+    breadcrumb: 'src / appearance / theme.config.css',
     lang: 'css',
     readOnly: false,
   },
 };
 
-const EDITABLE_VAR_KEYS = ['--bg-primary', '--surface-card', '--accent-primary'];
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
 
 let currentTheme = 'dark';
 let customVarsByTheme = { dark: {}, light: {} };
+let modalCleanup = null;
+let lastModalTrigger = null;
 
 function escapeHtml(text) {
   return String(text ?? '')
@@ -87,6 +134,55 @@ function isValidCssColor(value) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed);
 }
 
+function parseColorToRgb(colorStr) {
+  const val = String(colorStr || '').trim();
+  const hex3 = /^#([0-9a-f]{3})$/i.exec(val);
+  if (hex3) {
+    const [r, g, b] = hex3[1].split('').map((c) => parseInt(c + c, 16));
+    return { r, g, b };
+  }
+  const hex6 = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(val);
+  if (hex6) {
+    return {
+      r: parseInt(hex6[1].slice(0, 2), 16),
+      g: parseInt(hex6[1].slice(2, 4), 16),
+      b: parseInt(hex6[1].slice(4, 6), 16),
+    };
+  }
+  const rgbMatch = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i.exec(val);
+  if (rgbMatch) {
+    return {
+      r: Math.min(255, Number(rgbMatch[1])),
+      g: Math.min(255, Number(rgbMatch[2])),
+      b: Math.min(255, Number(rgbMatch[3])),
+    };
+  }
+
+  if (typeof document !== 'undefined' && document.body) {
+    const probe = document.createElement('span');
+    probe.style.color = val;
+    probe.style.display = 'none';
+    document.body.appendChild(probe);
+    const computed = window.getComputedStyle(probe).color;
+    document.body.removeChild(probe);
+    const computedMatch = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/i.exec(computed);
+    if (computedMatch) {
+      return {
+        r: Number(computedMatch[1]),
+        g: Number(computedMatch[2]),
+        b: Number(computedMatch[3]),
+      };
+    }
+  }
+  return null;
+}
+
+function rgbToHex(rgb, fallback = '#38BDF8') {
+  if (!rgb) return fallback;
+  const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+  return `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`.toUpperCase();
+}
+
 function loadStoredTheme() {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -96,6 +192,17 @@ function loadStoredTheme() {
   }
   const attr = document.documentElement.getAttribute('data-theme');
   return attr === 'light' ? 'light' : 'dark';
+}
+
+function sanitizeVarMap(map) {
+  const clean = {};
+  if (!map || typeof map !== 'object') return clean;
+  for (const key of EDITABLE_VAR_KEYS) {
+    if (typeof map[key] === 'string' && isValidCssColor(map[key])) {
+      clean[key] = map[key].trim();
+    }
+  }
+  return clean;
 }
 
 function loadStoredVars() {
@@ -112,17 +219,6 @@ function loadStoredVars() {
   }
 }
 
-function sanitizeVarMap(map) {
-  const clean = {};
-  if (!map || typeof map !== 'object') return clean;
-  for (const key of EDITABLE_VAR_KEYS) {
-    if (typeof map[key] === 'string' && isValidCssColor(map[key])) {
-      clean[key] = map[key].trim();
-    }
-  }
-  return clean;
-}
-
 function persistThemeVars() {
   try {
     window.localStorage.setItem(THEME_VARS_STORAGE_KEY, JSON.stringify(customVarsByTheme));
@@ -131,9 +227,35 @@ function persistThemeVars() {
   }
 }
 
+function applyAccentDerivedVars(root, accentValue) {
+  if (!accentValue) {
+    ACCENT_DERIVED_KEYS.forEach((key) => root.style.removeProperty(key));
+    return;
+  }
+
+  const rgb = parseColorToRgb(accentValue);
+  if (!rgb) {
+    ACCENT_DERIVED_KEYS.forEach((key) => root.style.removeProperty(key));
+    return;
+  }
+
+  const isLight = currentTheme === 'light';
+  const soft = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isLight ? 0.12 : 0.14})`;
+  const border = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isLight ? 0.36 : 0.38})`;
+  const glow = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${isLight ? 0.22 : 0.24})`;
+
+  root.style.setProperty('--accent-color-soft', soft);
+  root.style.setProperty('--accent-color-border', border);
+  root.style.setProperty('--accent-color-glow', glow);
+  root.style.setProperty('--accent-soft', soft);
+  root.style.setProperty('--accent-border', border);
+  root.style.setProperty('--accent-glow', glow);
+}
+
 function applyActiveVarOverrides() {
   const root = document.documentElement;
   const overrides = customVarsByTheme[currentTheme] || {};
+
   for (const key of EDITABLE_VAR_KEYS) {
     if (overrides[key]) {
       root.style.setProperty(key, overrides[key]);
@@ -142,7 +264,8 @@ function applyActiveVarOverrides() {
     }
   }
 
-  // Update theme-color meta tag
+  applyAccentDerivedVars(root, overrides['--accent-primary'] || null);
+
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     const bg = overrides['--bg-primary'] || THEME_PRESETS[currentTheme]['--bg-primary'];
@@ -152,22 +275,37 @@ function applyActiveVarOverrides() {
 
 function syncThemeToggleButtons() {
   const isLight = currentTheme === 'light';
-  const nextLabel = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+  const nextLabel = isLight ? 'Switch to Dark Mode (#02225D)' : 'Switch to Light Mode (Sky Blue)';
+
   document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(isLight));
     btn.setAttribute('aria-label', nextLabel);
     btn.setAttribute('title', nextLabel);
+
     const labelEl = btn.querySelector('[data-theme-toggle-label]');
     if (labelEl) {
-      labelEl.textContent = isLight ? 'Light' : 'Dark';
+      const mode = labelEl.getAttribute('data-theme-toggle-label');
+      labelEl.textContent =
+        mode === 'detailed'
+          ? isLight
+            ? 'Light Sky Blue'
+            : 'Dark #02225D'
+          : isLight
+            ? 'Light'
+            : 'Dark';
     }
+
     const iconEl = btn.querySelector('[data-theme-toggle-icon]');
     if (iconEl) {
-      iconEl.innerHTML = isLight
-        ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
-        : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      iconEl.innerHTML = isLight ? iconSun(14) : iconMoon(14);
     }
   });
+}
+
+function emitThemeChange() {
+  const detail = { theme: currentTheme, vars: getThemeOverrideState(currentTheme) };
+  window.dispatchEvent(new CustomEvent('portfolio:themechange', { detail }));
+  window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail }));
 }
 
 export function getTheme() {
@@ -177,11 +315,11 @@ export function getTheme() {
 export function getThemeOverrideState(theme = currentTheme) {
   const base = THEME_PRESETS[theme] || THEME_PRESETS.dark;
   const overrides = customVarsByTheme[theme] || {};
-  return {
-    '--bg-primary': overrides['--bg-primary'] || base['--bg-primary'],
-    '--surface-card': overrides['--surface-card'] || base['--surface-card'],
-    '--accent-primary': overrides['--accent-primary'] || base['--accent-primary'],
-  };
+  const state = {};
+  for (const key of EDITABLE_VAR_KEYS) {
+    state[key] = overrides[key] || base[key];
+  }
+  return state;
 }
 
 export function setTheme(mode, { silent = false } = {}) {
@@ -195,11 +333,7 @@ export function setTheme(mode, { silent = false } = {}) {
   }
   applyActiveVarOverrides();
   syncThemeToggleButtons();
-  window.dispatchEvent(
-    new CustomEvent('portfolio:theme-change', {
-      detail: { theme: next, vars: getThemeOverrideState(next) },
-    })
-  );
+  emitThemeChange();
   if (!silent) {
     showInlineToast(next === 'light' ? 'Light Mode (Sky Blue) active' : 'Dark Mode (#02225D) active');
   }
@@ -233,11 +367,7 @@ export function applyThemeOverrides(nextVars) {
   customVarsByTheme[currentTheme] = clean;
   persistThemeVars();
   applyActiveVarOverrides();
-  window.dispatchEvent(
-    new CustomEvent('portfolio:theme-change', {
-      detail: { theme: currentTheme, vars: getThemeOverrideState(currentTheme) },
-    })
-  );
+  emitThemeChange();
   showInlineToast('Theme variables applied');
   return { ok: true, vars: getThemeOverrideState(currentTheme) };
 }
@@ -246,11 +376,7 @@ export function resetThemeOverrides() {
   customVarsByTheme[currentTheme] = {};
   persistThemeVars();
   applyActiveVarOverrides();
-  window.dispatchEvent(
-    new CustomEvent('portfolio:theme-change', {
-      detail: { theme: currentTheme, vars: getThemeOverrideState(currentTheme) },
-    })
-  );
+  emitThemeChange();
   showInlineToast(`Reset ${currentTheme} theme defaults`);
   return getThemeOverrideState(currentTheme);
 }
@@ -264,17 +390,29 @@ export function initTheme() {
 }
 
 /**
- * Lightweight regex syntax highlighter (TS / JSON / CSS) — no external dependencies.
+ * Lightweight syntax highlighter for pure Vanilla JS, JSON, and CSS.
  */
-export function highlightCode(source, lang = 'ts') {
+export function highlightCode(source, lang = 'js') {
   const escaped = escapeHtml(source);
 
   if (lang === 'json') {
-    return escaped
-      .replace(/(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;)\s*:/g, '<span class="syn-prop">$1</span>:')
-      .replace(/:\s*(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;)/g, ': <span class="syn-string">$1</span>')
-      .replace(/\b(true|false|null)\b/g, '<span class="syn-keyword">$1</span>')
-      .replace(/(?<!\w)(-?\d+(?:\.\d+)?)(?!\w)/g, '<span class="syn-number">$1</span>');
+    const jsonTokenRegex =
+      /(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;)(\s*:)?|\b(true|false|null)\b|(?<!\w)(-?\d+(?:\.\d+)?)(?!\w)/g;
+    return escaped.replace(jsonTokenRegex, (match, str, colon, kw, num) => {
+      if (str !== undefined) {
+        if (colon) {
+          return `<span class="syn-prop">${str}</span>${colon}`;
+        }
+        return `<span class="syn-string">${str}</span>`;
+      }
+      if (kw !== undefined) {
+        return `<span class="syn-keyword">${kw}</span>`;
+      }
+      if (num !== undefined) {
+        return `<span class="syn-number">${num}</span>`;
+      }
+      return match;
+    });
   }
 
   if (lang === 'css') {
@@ -285,18 +423,22 @@ export function highlightCode(source, lang = 'ts') {
       .replace(/(\bhtml\[data-theme=&quot;[a-z]+&quot;\])/gi, '<span class="syn-type">$1</span>');
   }
 
-  // TypeScript / JavaScript display snippet
-  const tokenRegex =
-    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|export|from|const|let|return|default|function|type|interface|as|true|false|null)\b|\b(?:[A-Z][A-Za-z0-9_]*)\b|\b\d+(?:\.\d+)?\b)/g;
+  // Pure Vanilla JavaScript syntax highlighter
+  const jsTokenRegex =
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|export|from|const|let|return|default|function|for|of|if|else|new|true|false|null|undefined)\b|\b(?:document|window|Object|Array|JSON|Math)\b|\b\d+(?:\.\d+)?\b)/g;
 
-  return escaped.replace(tokenRegex, (match) => {
+  return escaped.replace(jsTokenRegex, (match) => {
     if (match.startsWith('//') || match.startsWith('/*')) {
       return `<span class="syn-comment">${match}</span>`;
     }
     if (match.startsWith('&quot;') || match.startsWith("'") || match.startsWith('`')) {
       return `<span class="syn-string">${match}</span>`;
     }
-    if (/^(import|export|from|const|let|return|default|function|type|interface|as|true|false|null)$/.test(match)) {
+    if (
+      /^(import|export|from|const|let|return|default|function|for|of|if|else|new|true|false|null|undefined)$/.test(
+        match
+      )
+    ) {
       return `<span class="syn-keyword">${match}</span>`;
     }
     if (/^\d/.test(match)) {
@@ -307,44 +449,99 @@ export function highlightCode(source, lang = 'ts') {
 }
 
 /**
- * Strict read-only code generators synced directly with src/data/portfolio.js.
+ * Renders line-wrapped syntax-highlighted code lines for `.vs-code-frame__pre > code`.
+ */
+export function renderCodeLines(source, lang = 'js') {
+  const lines = String(source ?? '').split('\n');
+  return lines
+    .map((line, idx) => {
+      const lineNo = idx + 1;
+      const highlighted = line.length > 0 ? highlightCode(line, lang) : ' ';
+      return `<span class="code-line" data-line="${lineNo}">${highlighted}</span>`;
+    })
+    .join('');
+}
+
+/**
+ * Renders a complete read-only VS Code file frame with gutter line numbers and code lines.
+ */
+export function renderCodeFrame({
+  sectionId = '',
+  fileName = 'module.js',
+  breadcrumb = '',
+  source = '',
+  lang = 'js',
+  readOnly = true,
+} = {}) {
+  const lines = String(source ?? '').split('\n');
+  const gutter = lines
+    .map((_, idx) => `<span class="vs-code-frame__ln">${idx + 1}</span>`)
+    .join('');
+
+  const lockBadge = readOnly
+    ? `<span class="lock-badge lock-badge--readonly" title="Strictly read-only portfolio source">${iconLock(11)} Read-Only</span>`
+    : `<span class="lock-badge lock-badge--editable" title="Editable theme configuration">Editable</span>`;
+
+  return `
+    <div class="vs-code-frame" data-code-frame="${escapeHtml(sectionId)}">
+      <div class="vs-code-frame__header">
+        <div class="vs-code-frame__meta">
+          <span class="vs-code-frame__dot" aria-hidden="true"></span>
+          <span class="vs-code-frame__filename">${escapeHtml(fileName)}</span>
+          ${breadcrumb ? `<span class="vs-code-frame__crumb">${escapeHtml(breadcrumb)}</span>` : ''}
+        </div>
+        <div class="vs-code-frame__badges">
+          <span class="vs-code-frame__lang">${escapeHtml(lang.toUpperCase())}</span>
+          ${lockBadge}
+        </div>
+      </div>
+      <div class="vs-code-frame__body">
+        <div class="vs-code-frame__gutter" aria-hidden="true">${gutter}</div>
+        <pre class="vs-code-frame__pre"><code>${renderCodeLines(source, lang)}</code></pre>
+      </div>
+    </div>
+  `.trim();
+}
+
+/**
+ * Strict READ-ONLY Vanilla JS / JSON code generators synced directly with src/profile/portfolio.js.
  */
 export function getSectionCode(sectionId) {
   switch (sectionId) {
-    case 'hero': {
+    case 'overview': {
       const statsBlock = STATS.map(
-        (s) => `    { value: ${JSON.stringify(s.display)}, label: ${JSON.stringify(s.label)} },`
+        (s) => `    { id: ${JSON.stringify(s.id)}, display: ${JSON.stringify(s.display)}, label: ${JSON.stringify(s.label)} },`
       ).join('\n');
       const code = [
-        `// READ-ONLY — Generated from src/data/portfolio.js`,
-        `import { HeroLayout, PortraitFrame, StatGrid } from '@sarthak/ui';`,
+        `// READ-ONLY — Generated dynamically from src/profile/portfolio.js`,
+        `import { PERSON, PORTRAIT, STATS, CONTACT } from '../profile/portfolio.js';`,
         ``,
         `export const profile = {`,
         `  name: ${JSON.stringify(PERSON.name)},`,
         `  role: ${JSON.stringify(PERSON.role)},`,
-        `  focus: ${JSON.stringify(PERSON.specialty)},`,
+        `  specialty: ${JSON.stringify(PERSON.specialty)},`,
         `  location: ${JSON.stringify(PERSON.shortLocation)},`,
+        `  portrait: ${JSON.stringify(PORTRAIT.colorSrc)},`,
         `  availability: ${JSON.stringify(CONTACT.availabilityNote)},`,
-        `  stats: [`,
+        `  metrics: [`,
         statsBlock,
         `  ],`,
         `};`,
         ``,
-        `export default function HeroSection() {`,
-        `  return (`,
-        `    <HeroLayout profile={profile}>`,
-        `      <PortraitFrame src="/images/me-cutout.png" alt={profile.name} />`,
-        `      <StatGrid items={profile.stats} />`,
-        `    </HeroLayout>`,
-        `  );`,
+        `export function renderOverview(root) {`,
+        `  const header = root.querySelector('[data-overview-header]');`,
+        `  header.dataset.role = profile.role;`,
+        `  return { title: profile.name, metricsCount: profile.metrics.length };`,
         `}`,
       ].join('\n');
-      return { ...SECTION_CODE_META.hero, code };
+      return { ...SECTION_CODE_META.overview, code };
     }
 
     case 'projects': {
       const projectEntries = PROJECTS.map((p) => {
-        const links = p.links.map((l) => `${l.label}: ${JSON.stringify(l.href)}`).join(', ');
+        const links = p.links
+          .map((l) => `${JSON.stringify(l.label)}: ${JSON.stringify(l.href)}`)
+          .join(', ');
         return [
           `  {`,
           `    id: ${JSON.stringify(p.id)},`,
@@ -352,61 +549,62 @@ export function getSectionCode(sectionId) {
           `    context: ${JSON.stringify(p.context)},`,
           `    year: ${JSON.stringify(p.year)},`,
           `    stack: ${JSON.stringify(p.stack)},`,
-          `    summary: ${JSON.stringify(p.description)},`,
           `    links: { ${links} },`,
           `  },`,
         ].join('\n');
       }).join('\n');
 
       const code = [
-        `// READ-ONLY — ${PROJECTS.length} shipped projects`,
-        `import { ProjectGrid, ProjectCard } from '@sarthak/ui';`,
+        `// READ-ONLY — ${PROJECTS.length} shipped projects from src/profile/portfolio.js`,
+        `import { PROJECTS } from '../profile/portfolio.js';`,
         ``,
         `export const projects = [`,
         projectEntries,
         `];`,
         ``,
-        `export default function ProjectsSection() {`,
-        `  return (`,
-        `    <ProjectGrid layout="responsive-auto-fit">`,
-        `      {projects.map((project) => (`,
-        `        <ProjectCard key={project.id} data={project} readOnly />`,
-        `      ))}`,
-        `    </ProjectGrid>`,
-        `  );`,
+        `export function renderProjects(gridEl) {`,
+        `  return projects.map((project) => ({`,
+        `    id: project.id,`,
+        `    title: project.title,`,
+        `    element: gridEl.querySelector(\`[data-project-id="\${project.id}"]\`),`,
+        `  }));`,
         `}`,
       ].join('\n');
       return { ...SECTION_CODE_META.projects, code };
     }
 
-    case 'credentials': {
+    case 'experience': {
       const payload = {
         readOnly: true,
-        resume: {
+        curriculumVitae: {
           title: RESUME.title,
           file: RESUME.url,
-          updated: 'Latest PDF',
+          format: 'PDF',
         },
         educationAndInternships: JOURNEY.map((item) => ({
+          id: item.id,
           period: item.period,
           title: item.title,
-          subtitle: item.subtitle,
-          meta: item.meta,
+          organization: item.subtitle,
+          details: item.meta,
+          certificate: item.certificate ? item.certificate.href : null,
         })),
-        skills: SKILLS.reduce((acc, cat) => {
+        technicalSkills: SKILLS.reduce((acc, cat) => {
           acc[cat.title] = cat.items;
           return acc;
         }, {}),
       };
       return {
-        ...SECTION_CODE_META.credentials,
+        ...SECTION_CODE_META.experience,
         code: JSON.stringify(payload, null, 2),
       };
     }
 
     case 'contact': {
       const code = [
-        `// READ-ONLY — Direct, verified contact channels (no fake forms)`,
+        `// READ-ONLY — Verified direct contact channels from src/profile/portfolio.js`,
+        `import { CONTACT } from '../profile/portfolio.js';`,
+        ``,
         `export const contactChannels = {`,
         `  email: ${JSON.stringify(CONTACT.email)},`,
         `  mailto: ${JSON.stringify(CONTACT.mailtoUrl)},`,
@@ -418,13 +616,16 @@ export function getSectionCode(sectionId) {
         `  location: ${JSON.stringify(CONTACT.location)},`,
         `};`,
         ``,
-        `export const transport = 'mailto + gmail + tel (zero backend required)';`,
+        `export function renderContact(container) {`,
+        `  container.dataset.verified = 'true';`,
+        `  return Object.keys(contactChannels);`,
+        `}`,
       ].join('\n');
       return { ...SECTION_CODE_META.contact, code };
     }
 
     default:
-      return getSectionCode('hero');
+      return getSectionCode('overview');
   }
 }
 
@@ -451,35 +652,68 @@ export function getProjectReadOnlyCode(project) {
  */
 export function buildThemeConfigCss(theme = currentTheme, vars = getThemeOverrideState(theme)) {
   const selector = theme === 'light' ? 'html[data-theme="light"]' : 'html[data-theme="dark"]';
+  const lines = EDITABLE_VAR_KEYS.map((key) => `  ${key}: ${vars[key]};`);
   return [
     `/* Editable Theme Configuration — ONLY color variables are editable */`,
     `${selector} {`,
-    `  --bg-primary: ${vars['--bg-primary']};`,
-    `  --surface-card: ${vars['--surface-card']};`,
-    `  --accent-primary: ${vars['--accent-primary']};`,
+    ...lines,
     `}`,
   ].join('\n');
 }
 
 /**
- * Renders the interactive theme.config.css editor panel used inside Split IDE and Code View.
+ * Renders the interactive theme.config.css editor panel used inside [data-theme-modal].
  */
-export function renderThemeConfigPanel(idPrefix = 'panel') {
+export function renderThemeConfigPanel(idPrefix = 'modal') {
   const theme = getTheme();
   const vars = getThemeOverrideState(theme);
-  const bgVal = escapeHtml(vars['--bg-primary']);
-  const cardVal = escapeHtml(vars['--surface-card']);
-  const accentVal = escapeHtml(vars['--accent-primary']);
 
-  const toHexInput = (val, fallback) =>
-    /^#[0-9a-f]{6}$/i.test(val) ? val : fallback;
+  const fieldsHtml = EDITABLE_VAR_KEYS.map((key) => {
+    const val = vars[key];
+    const safeVal = escapeHtml(val);
+    const hexPickerVal = /^#[0-9a-f]{6}$/i.test(val)
+      ? val
+      : rgbToHex(parseColorToRgb(val), THEME_PRESETS[theme][key]);
+    const inputId = `${idPrefix}-${key.replace(/^--/, '')}`;
+    const labelText = TOKEN_LABELS[key] || key;
+
+    return `
+      <div class="theme-field">
+        <div class="theme-field__label-row">
+          <label class="theme-field__label" for="${inputId}">${key}</label>
+          <span class="theme-field__hint">${escapeHtml(labelText)}</span>
+        </div>
+        <div class="theme-field__controls">
+          <input
+            type="color"
+            class="theme-field__swatch"
+            data-color-picker="${key}"
+            value="${escapeHtml(hexPickerVal)}"
+            aria-label="Pick color for ${key}"
+          />
+          <input
+            type="text"
+            id="${inputId}"
+            class="theme-field__input"
+            data-color-input="${key}"
+            value="${safeVal}"
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    `.trim();
+  }).join('');
 
   return `
     <div class="theme-editor" data-theme-editor>
       <div class="theme-editor__intro">
         <div class="theme-editor__heading">
-          <span class="theme-editor__badge">Editable</span>
-          <span class="theme-editor__sub">Only color theme variables can be changed. All portfolio code is read-only.</span>
+          <div class="theme-editor__badges">
+            <span class="theme-editor__badge">Editable · theme.config.css</span>
+            <span class="lock-badge lock-badge--readonly">${iconLock(10)} Portfolio Data &amp; Code: Read-Only</span>
+          </div>
+          <p class="theme-editor__sub">Customize color tokens for the active theme below. All portfolio copy, projects, and source modules remain strictly read-only.</p>
         </div>
         <div class="theme-mode-pills" role="group" aria-label="Color theme mode">
           <button type="button" class="theme-mode-pill ${theme === 'dark' ? 'is-active' : ''}" data-theme-select="dark" aria-pressed="${theme === 'dark'}">
@@ -492,28 +726,8 @@ export function renderThemeConfigPanel(idPrefix = 'panel') {
       </div>
 
       <form class="theme-editor__form" data-theme-form novalidate>
-        <div class="theme-field">
-          <label class="theme-field__label" for="${idPrefix}-bg-primary">--bg-primary</label>
-          <div class="theme-field__controls">
-            <input type="color" class="theme-field__swatch" data-color-picker="--bg-primary" value="${toHexInput(vars['--bg-primary'], THEME_PRESETS[theme]['--bg-primary'])}" aria-label="Pick primary background color" />
-            <input type="text" id="${idPrefix}-bg-primary" class="theme-field__input" data-color-input="--bg-primary" value="${bgVal}" spellcheck="false" autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="theme-field">
-          <label class="theme-field__label" for="${idPrefix}-surface-card">--surface-card</label>
-          <div class="theme-field__controls">
-            <input type="color" class="theme-field__swatch" data-color-picker="--surface-card" value="${toHexInput(vars['--surface-card'], THEME_PRESETS[theme]['--surface-card'])}" aria-label="Pick card surface color" />
-            <input type="text" id="${idPrefix}-surface-card" class="theme-field__input" data-color-input="--surface-card" value="${cardVal}" spellcheck="false" autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="theme-field">
-          <label class="theme-field__label" for="${idPrefix}-accent-primary">--accent-primary</label>
-          <div class="theme-field__controls">
-            <input type="color" class="theme-field__swatch" data-color-picker="--accent-primary" value="${toHexInput(vars['--accent-primary'], THEME_PRESETS[theme]['--accent-primary'])}" aria-label="Pick accent color" />
-            <input type="text" id="${idPrefix}-accent-primary" class="theme-field__input" data-color-input="--accent-primary" value="${accentVal}" spellcheck="false" autocomplete="off" />
-          </div>
+        <div class="theme-editor__fields">
+          ${fieldsHtml}
         </div>
 
         <div class="theme-editor__error" data-theme-error hidden role="alert"></div>
@@ -536,12 +750,23 @@ export function renderThemeConfigPanel(idPrefix = 'panel') {
  * Binds theme editor interactions inside a given container element.
  */
 export function bindThemeConfigPanel(container) {
-  if (!container) return;
+  if (!container) return () => {};
 
   const form = container.querySelector('[data-theme-form]');
   const errorEl = container.querySelector('[data-theme-error]');
   const cssOutput = container.querySelector('[data-theme-css-output]');
   const resetBtn = container.querySelector('[data-theme-reset]');
+
+  const getDraftVars = () => {
+    const draft = { ...getThemeOverrideState(getTheme()) };
+    EDITABLE_VAR_KEYS.forEach((key) => {
+      const textInput = container.querySelector(`[data-color-input="${key}"]`);
+      if (textInput && isValidCssColor(textInput.value.trim())) {
+        draft[key] = textInput.value.trim();
+      }
+    });
+    return draft;
+  };
 
   const syncFields = () => {
     const theme = getTheme();
@@ -557,8 +782,11 @@ export function bindThemeConfigPanel(container) {
       const textInput = container.querySelector(`[data-color-input="${key}"]`);
       const picker = container.querySelector(`[data-color-picker="${key}"]`);
       if (textInput) textInput.value = vars[key];
-      if (picker && /^#[0-9a-f]{6}$/i.test(vars[key])) {
-        picker.value = vars[key];
+      if (picker) {
+        const hex = /^#[0-9a-f]{6}$/i.test(vars[key])
+          ? vars[key]
+          : rgbToHex(parseColorToRgb(vars[key]), THEME_PRESETS[theme][key]);
+        picker.value = hex;
       }
     });
 
@@ -587,17 +815,21 @@ export function bindThemeConfigPanel(container) {
         textInput.value = picker.value.toUpperCase();
         if (cssOutput) {
           cssOutput.innerHTML = highlightCode(
-            buildThemeConfigCss(getTheme(), {
-              ...getThemeOverrideState(),
-              [key]: picker.value.toUpperCase(),
-            }),
+            buildThemeConfigCss(getTheme(), getDraftVars()),
             'css'
           );
         }
       });
       textInput.addEventListener('input', () => {
-        if (/^#[0-9a-f]{6}$/i.test(textInput.value.trim())) {
-          picker.value = textInput.value.trim();
+        const val = textInput.value.trim();
+        if (/^#[0-9a-f]{6}$/i.test(val)) {
+          picker.value = val;
+        }
+        if (isValidCssColor(val) && cssOutput) {
+          cssOutput.innerHTML = highlightCode(
+            buildThemeConfigCss(getTheme(), getDraftVars()),
+            'css'
+          );
         }
       });
     }
@@ -628,12 +860,144 @@ export function bindThemeConfigPanel(container) {
   });
 
   const onThemeChange = () => syncFields();
-  window.addEventListener('portfolio:theme-change', onThemeChange);
-  return () => window.removeEventListener('portfolio:theme-change', onThemeChange);
+  window.addEventListener('portfolio:themechange', onThemeChange);
+  return () => window.removeEventListener('portfolio:themechange', onThemeChange);
+}
+
+function getFocusable(container) {
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hasAttribute('hidden') && el.offsetParent !== null
+  );
+}
+
+function setBackgroundInert(isInert) {
+  const workspace = document.querySelector('.ide-workspace, [data-ide-workspace]');
+  if (workspace) {
+    workspace.inert = isInert;
+    return;
+  }
+  const targets = document.querySelectorAll('main.page-main, footer.site-footer, [data-page-shell]');
+  targets.forEach((node) => {
+    node.inert = isInert;
+  });
+}
+
+export function openThemeModal(trigger = null) {
+  const modal = document.querySelector('[data-theme-modal]');
+  const body = modal?.querySelector('[data-theme-modal-body]');
+  if (!modal || !body) return;
+
+  if (trigger) {
+    lastModalTrigger = trigger;
+  }
+
+  if (modalCleanup) {
+    modalCleanup();
+    modalCleanup = null;
+  }
+
+  body.innerHTML = renderThemeConfigPanel('modal');
+  modalCleanup = bindThemeConfigPanel(body);
+
+  modal.hidden = false;
+  modal.setAttribute('aria-hidden', 'false');
+  modal.classList.add('is-open');
+  document.body.classList.add('has-modal-open');
+  setBackgroundInert(true);
+
+  window.requestAnimationFrame(() => {
+    const closeBtn = modal.querySelector('[data-theme-modal-close]');
+    if (closeBtn instanceof HTMLElement) {
+      closeBtn.focus();
+      return;
+    }
+    const focusable = getFocusable(modal);
+    if (focusable.length) focusable[0].focus();
+  });
+}
+
+export function closeThemeModal() {
+  const modal = document.querySelector('[data-theme-modal]');
+  if (!modal || !modal.classList.contains('is-open')) return;
+
+  if (modalCleanup) {
+    modalCleanup();
+    modalCleanup = null;
+  }
+
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden', 'true');
+  modal.hidden = true;
+
+  const pdfOpen = document.querySelector('[data-pdf-modal].is-open');
+  if (!pdfOpen) {
+    document.body.classList.remove('has-modal-open');
+    setBackgroundInert(false);
+  }
+
+  if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+    lastModalTrigger.focus();
+    lastModalTrigger = null;
+  }
+}
+
+export function initThemeModal() {
+  const modal = document.querySelector('[data-theme-modal]');
+  if (!modal) return;
+
+  const isOpen = () => modal.classList.contains('is-open');
+
+  document.addEventListener('click', (event) => {
+    const openTrigger = event.target.closest('[data-open-theme-customizer]');
+    if (openTrigger) {
+      event.preventDefault();
+      openThemeModal(openTrigger);
+      return;
+    }
+
+    if (
+      event.target.closest('[data-theme-modal-close]') ||
+      event.target.matches('[data-theme-modal-backdrop]')
+    ) {
+      event.preventDefault();
+      closeThemeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (!isOpen()) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeThemeModal();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const focusable = getFocusable(modal);
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey) {
+        if (document.activeElement === first || !modal.contains(document.activeElement)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !modal.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
 }
 
 /**
- * Wires global theme toggles (navbar & status bar) and strictly READ-ONLY project code flip toggles.
+ * Wires global theme toggles (navbar & status bar) and per-card READ-ONLY project JSON flip toggles.
  */
 export function initLiveEditor() {
   syncThemeToggleButtons();

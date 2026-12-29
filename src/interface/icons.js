@@ -1,6 +1,6 @@
 /**
  * @file icons.js
- * @description Clean round-outline SVG icons for the cream/burgundy portfolio UI.
+ * @description Clean round-outline SVG icons for the dual-theme Code-to-Design compiler portfolio UI.
  * All icons are decorative (aria-hidden="true") and inherit currentColor.
  */
 
@@ -44,6 +44,30 @@ export const iconDocument = (size = 13) =>
 
 export const iconClose = (size = 18) =>
   `<svg ${baseAttrs(size, 'icon-close', 1.85)}><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>`;
+
+export const iconLock = (size = 11) =>
+  `<svg ${baseAttrs(size, 'icon-lock', 1.9)}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+
+export const iconCode = (size = 13) =>
+  `<svg ${baseAttrs(size, 'icon-code', 1.8)}><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+
+export const iconPlay = (size = 12) =>
+  `<svg ${baseAttrs(size, 'icon-play', 1.9)}><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+
+export const iconSliders = (size = 13) =>
+  `<svg ${baseAttrs(size, 'icon-sliders', 1.75)}><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2"></circle></svg>`;
+
+export const iconBranch = (size = 12) =>
+  `<svg ${baseAttrs(size, 'icon-branch', 1.8)}><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>`;
+
+export const iconMail = (size = 12) =>
+  `<svg ${baseAttrs(size, 'icon-mail', 1.75)}><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>`;
+
+export const iconSun = (size = 15) =>
+  `<svg ${baseAttrs(size, 'icon-sun', 1.9)}><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>`;
+
+export const iconMoon = (size = 15) =>
+  `<svg ${baseAttrs(size, 'icon-moon', 1.9)}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
 
 export const getStatIcon = (name, size = 22) => {
   switch (name) {

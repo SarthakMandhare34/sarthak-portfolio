@@ -4,8 +4,8 @@
  * background inert state, modifier-click preservation, and resilient blob downloads.
  */
 
-import { RESUME } from '../data/portfolio.js';
-import { downloadBlobFile } from '../utils/download.js';
+import { RESUME } from '../profile/portfolio.js';
+import { downloadBlobFile } from './download.js';
 import { showInlineToast } from './clipboard.js';
 
 const FOCUSABLE_SELECTOR = [
@@ -35,6 +35,11 @@ function isPlainLeftClick(event) {
 }
 
 function setBackgroundInert(inert) {
+  const workspace = document.querySelector('.ide-workspace, [data-ide-workspace]');
+  if (workspace) {
+    workspace.inert = inert;
+    return;
+  }
   const targets = document.querySelectorAll('main.page-main, footer.site-footer, [data-page-shell]');
   targets.forEach((node) => {
     node.inert = inert;
@@ -76,7 +81,7 @@ export function initResumeModal() {
     }
     if (frame) {
       frame.setAttribute('title', displayTitle);
-      frame.setAttribute('src', `${url}#view=FitH`);
+      frame.setAttribute('src', `${url}#toolbar=1&navpanes=0&view=FitH&zoom=page-width`);
     }
     if (externalLink) {
       externalLink.setAttribute('href', url);
@@ -121,8 +126,11 @@ export function initResumeModal() {
       frame.removeAttribute('src');
     }
 
-    document.body.classList.remove('has-modal-open');
-    setBackgroundInert(false);
+    const themeOpen = document.querySelector('[data-theme-modal].is-open');
+    if (!themeOpen) {
+      document.body.classList.remove('has-modal-open');
+      setBackgroundInert(false);
+    }
 
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus();

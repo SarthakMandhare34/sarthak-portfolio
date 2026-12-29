@@ -1,0 +1,262 @@
+/* ==========================================================================
+   Responsive Breakpoints — Fluid 320px → 1920px+ Adaptation
+   Zero forced hiding of IDE/Compiler chrome; zero horizontal overflow.
+   ========================================================================== */
+
+/* ── Intermediate Tablet & Small Laptop (961px–1024px) ───────────────── */
+@media (min-width: 961px) and (max-width: 1024px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, 300px);
+    gap: clamp(1.25rem, 2.8vw, 2.25rem);
+  }
+}
+
+/* ── Tablet & Narrower Screens (<= 1024px) ───────────────────────────── */
+@media (max-width: 1024px) {
+  .skills__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Tablet & Below (<= 960px) ──────────────────────────────────────── */
+@media (max-width: 960px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: clamp(1.35rem, 3.2vw, 2.1rem);
+  }
+
+  .hero__visual {
+    justify-content: center;
+  }
+
+  .portrait-card {
+    width: min(100%, 310px);
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Adaptive Navbar & Modals (<= 768px) ────────────────────────────── */
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 108px;
+  }
+
+  .site-navbar__inner {
+    flex-wrap: wrap;
+    padding-block: 0.45rem;
+    gap: 0.42rem 0.65rem;
+  }
+
+  .navbar-links {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .navbar-link {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 0.36rem 0.35rem;
+  }
+
+  .navbar-brand__name {
+    max-width: 145px;
+  }
+
+  .projects__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pdf-modal {
+    padding: 0;
+  }
+
+  .pdf-modal__dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .pdf-modal__header {
+    flex-wrap: wrap;
+    padding: 0.75rem 0.9rem;
+    gap: 0.55rem 0.75rem;
+  }
+
+  .pdf-modal__title {
+    flex: 1 1 calc(100% - 48px);
+    white-space: normal;
+    font-size: 0.98rem;
+  }
+
+  .pdf-modal__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.65rem 1rem;
+  }
+
+  .pdf-modal__frame {
+    min-height: 72dvh;
+  }
+}
+
+/* ── Wrapping Slim Status Bar & Phones (<= 640px) ───────────────────── */
+@media (max-width: 640px) {
+  body {
+    padding-bottom: calc(var(--statusbar-height) + 44px);
+  }
+
+  .toast {
+    bottom: calc(var(--statusbar-height) + 52px);
+  }
+
+  .ide-statusbar {
+    height: auto;
+    min-height: var(--statusbar-height);
+    flex-wrap: wrap;
+    padding: 0.35rem 0.5rem;
+    gap: 0.28rem 0.45rem;
+  }
+
+  .ide-statusbar__left,
+  .ide-statusbar__right {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.4rem;
+  }
+
+  .ide-statusbar__crumb {
+    max-width: 150px;
+  }
+
+  .section-breadcrumb {
+    gap: 0.45rem 0.6rem;
+  }
+
+  .section-breadcrumb__actions,
+  .section-breadcrumb__controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .vs-code-frame__gutter {
+    padding: 0.7rem 0.45rem 0.7rem 0.55rem;
+  }
+
+  .vs-code-frame__pre {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .hero__actions .btn,
+  .resume-card__actions .btn {
+    width: 100%;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    padding: 0.55rem;
+  }
+
+  .stat-band {
+    padding: 0.58rem 0.6rem;
+    gap: 0.55rem;
+  }
+
+  .stat-band__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+  }
+
+  .contact-card__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .skills__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero__intro,
+  .section-lead,
+  .project-card__desc,
+  .cred-card__note,
+  .resume-card__desc {
+    text-align: left;
+  }
+}
+
+/* ── Small Mobile (<= 420px — crisp fit at 360px & 320px) ───────────── */
+@media (max-width: 420px) {
+  .site-navbar__inner {
+    padding-inline: 0.65rem;
+    gap: 0.36rem 0.45rem;
+  }
+
+  .navbar-brand__name {
+    display: none;
+  }
+
+  .navbar-actions {
+    gap: 0.3rem;
+  }
+
+  .theme-toggle-btn,
+  .theme-customizer-btn,
+  .navbar-theme-btn,
+  .navbar-resume-btn {
+    min-height: 32px;
+    padding: 0.26rem 0.5rem;
+    font-size: 0.68rem;
+  }
+
+  .navbar-links {
+    gap: 0.14rem;
+  }
+
+  .navbar-link {
+    padding: 0.34rem 0.22rem;
+    font-size: 0.68rem;
+    letter-spacing: -0.01em;
+  }
+
+  .stat-band__label {
+    font-size: 0.64rem;
+    line-height: 1.25;
+  }
+
+  .ide-statusbar {
+    padding: 0.35rem 0.45rem;
+    gap: 0.28rem 0.35rem;
+    font-size: 0.64rem;
+  }
+
+  .ide-statusbar__btn {
+    min-height: 24px;
+    padding: 0.14rem 0.38rem;
+    font-size: 0.63rem;
+  }
+
+  .ide-statusbar__crumb {
+    max-width: 120px;
+  }
+
+  .site-footer__inner {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}

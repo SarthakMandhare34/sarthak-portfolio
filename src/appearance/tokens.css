@@ -15,8 +15,7 @@ html[data-theme="dark"] {
   --bg-titlebar: #062157;
   --bg-surface-hover: #0D398A;
   --bg-statusbar: #02153A;
-  --bg-rail: rgba(2, 21, 58, 0.72);
-  --bg-navbar: rgba(2, 34, 93, 0.88);
+  --bg-navbar: rgba(2, 34, 93, 0.95);
   --bg-code-chip: rgba(4, 27, 74, 0.9);
   --bg-grid-dot: rgba(147, 197, 253, 0.08);
 
@@ -28,6 +27,9 @@ html[data-theme="dark"] {
   --text-on-accent: #02153A;
 
   --accent-primary: #38BDF8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.38);
+  --accent-glow: rgba(56, 189, 248, 0.24);
   --accent-color-soft: rgba(56, 189, 248, 0.14);
   --accent-color-border: rgba(56, 189, 248, 0.38);
   --accent-color-glow: rgba(56, 189, 248, 0.24);
@@ -45,7 +47,7 @@ html[data-theme="dark"] {
   --syn-string: #FDE68A;
   --syn-prop: #67E8F9;
   --syn-type: #C4B5FD;
-  --syn-comment: #7B9BC4;
+  --syn-comment: #8CA9CE;
   --syn-number: #FDBA74;
   --syn-punct: #94B2D8;
 
@@ -83,11 +85,10 @@ html[data-theme="dark"] {
   /* ── Fluid Spacing & Container ──────────────────────────────────────── */
   --container-max: min(100%, 1440px);
   --container-narrow: min(100%, 1120px);
-  --gutter: clamp(1rem, 3vw, 2.5rem);
-  --section-pad-y: clamp(2.5rem, 5.5vw, 4.75rem);
+  --gutter: clamp(0.85rem, 3vw, 2.5rem);
+  --section-pad-y: clamp(2.25rem, 5vw, 4.5rem);
   --navbar-height: 60px;
-  --statusbar-height: 32px;
-  --rail-width: 52px;
+  --statusbar-height: 34px;
 
   /* ── Radii ──────────────────────────────────────────────────────────── */
   --radius-sm: 6px;
@@ -105,14 +106,10 @@ html[data-theme="dark"] {
   /* ── Layering ───────────────────────────────────────────────────────── */
   --z-bg: 0;
   --z-content: 2;
-  --z-rail: 8;
   --z-navbar: 40;
-  --z-split-drawer: 65;
   --z-statusbar: 70;
   --z-modal: 90;
-  --z-palette: 100;
   --z-toast: 110;
-  --z-boot-overlay: 130;
 }
 
 /* ── Requested Light Mode Palette (Sky Blue theme) ──────────────────────── */
@@ -126,37 +123,39 @@ html[data-theme="light"] {
   --bg-titlebar: #DDF0FC;
   --bg-surface-hover: #EDF6FE;
   --bg-statusbar: #CBE5F8;
-  --bg-rail: rgba(214, 236, 250, 0.86);
-  --bg-navbar: rgba(230, 243, 252, 0.92);
+  --bg-navbar: rgba(230, 243, 252, 0.97);
   --bg-code-chip: #E4F2FC;
   --bg-grid-dot: rgba(2, 34, 93, 0.06);
 
-  --border-subtle: rgba(2, 34, 93, 0.14);
-  --border-strong: rgba(2, 34, 93, 0.28);
+  --border-subtle: rgba(2, 34, 93, 0.15);
+  --border-strong: rgba(2, 34, 93, 0.3);
 
   --text-primary: #02225D;
   --text-muted: #2C4A7A;
   --text-on-accent: #FFFFFF;
 
   --accent-primary: #0284C7;
-  --accent-color-soft: rgba(2, 132, 199, 0.11);
-  --accent-color-border: rgba(2, 132, 199, 0.34);
-  --accent-color-glow: rgba(2, 132, 199, 0.2);
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --accent-border: rgba(2, 132, 199, 0.36);
+  --accent-glow: rgba(2, 132, 199, 0.22);
+  --accent-color-soft: rgba(2, 132, 199, 0.12);
+  --accent-color-border: rgba(2, 132, 199, 0.36);
+  --accent-color-glow: rgba(2, 132, 199, 0.22);
 
   --accent-compiled: #15803D;
   --accent-compiled-soft: rgba(21, 128, 61, 0.11);
-  --accent-compiled-border: rgba(21, 128, 61, 0.3);
+  --accent-compiled-border: rgba(21, 128, 61, 0.32);
 
   --accent-error: #B91C1C;
   --accent-error-soft: rgba(185, 28, 28, 0.1);
   --accent-warn: #B45309;
 
   /* ── Syntax Highlighting (Light — crisp contrast on #F0F8FF) ────────── */
-  --syn-keyword: #0369A1;
+  --syn-keyword: #0284C7;
   --syn-string: #9A3412;
   --syn-prop: #0E7490;
   --syn-type: #6D28D9;
-  --syn-comment: #5B769E;
+  --syn-comment: #4D6891;
   --syn-number: #B45309;
   --syn-punct: #47658E;
 

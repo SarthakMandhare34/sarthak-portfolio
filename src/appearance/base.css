@@ -10,6 +10,7 @@
 
 html {
   font-size: 16px;
+  min-width: 0;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   -webkit-text-size-adjust: 100%;
@@ -20,9 +21,9 @@ html {
 
 body {
   margin: 0;
+  min-width: 0;
   min-height: 100dvh;
-  padding-top: var(--navbar-height);
-  padding-bottom: var(--statusbar-height);
+  padding-bottom: calc(var(--statusbar-height) + 12px);
   background-color: var(--bg-primary);
   background-image: radial-gradient(var(--bg-grid-dot) 1px, transparent 1px);
   background-size: 24px 24px;
@@ -127,7 +128,7 @@ samp {
   position: fixed;
   top: -140%;
   left: 1rem;
-  z-index: calc(var(--z-boot-overlay) + 10);
+  z-index: calc(var(--z-toast) + 20);
   padding: 0.6rem 1.1rem;
   border-radius: var(--radius-pill);
   background-color: var(--accent-primary);
